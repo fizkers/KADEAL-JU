@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kadeal-ju-pos-v9';
+const CACHE_NAME = 'kadeal-ju-pos-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
