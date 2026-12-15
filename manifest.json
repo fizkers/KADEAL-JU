@@ -1,52 +1,66 @@
 {
-"id": "./index.html",
-"name": "KADEAL JU - POS Kasir Cafe",
-"short_name": "KADEAL JU",
-"description": "Aplikasi Point of Sale (POS) Kasir Cafe 100% Offline dengan dukungan cetak thermal 58mm.",
-"lang": "id-ID",
-"dir": "ltr",
-"start_url": "./index.html",
-"scope": "./",
-"display": "standalone",
-"display_override": ["standalone", "minimal-ui", "fullscreen"],
-"orientation": "any",
-"background_color": "#0f172a",
-"theme_color": "#059669",
-"prefer_related_applications": false,
-"categories": ["business", "finance", "food"],
-"shortcuts": [
-{
-"name": "Kasir Utama",
-"short_name": "Kasir",
-"description": "Buka langsung layar transaksi kasir",
-"url": "./index.html",
-"icons": [
-{
-"src": "./assets/Favicon%20Kadeal%20JU.jpeg",
-"sizes": "192x192",
-"type": "image/jpeg"
-}
-]
-}
-],
-"icons": [
-{
-"src": "./assets/Favicon%20Kadeal%20JU.jpeg",
-"sizes": "192x192",
-"type": "image/jpeg",
-"purpose": "any"
-},
-{
-"src": "./assets/Favicon%20Kadeal%20JU.jpeg",
-"sizes": "512x512",
-"type": "image/jpeg",
-"purpose": "any"
-},
-{
-"src": "./assets/Favicon%20Kadeal%20JU.jpeg",
-"sizes": "512x512",
-"type": "image/jpeg",
-"purpose": "maskable"
-}
-]
+  "id": "/KADEAL-JU/",
+  "name": "KADEAL JU - Kasir Cafe Offline",
+  "short_name": "KADEAL JU",
+  "description": "Aplikasi Point of Sale (POS) Kasir Cafe 100% Offline dengan dukungan cetak thermal 58mm.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "lang": "id",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kasir POS",
+      "short_name": "Kasir",
+      "description": "Buka halaman transaksi kasir KADEAL JU",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
