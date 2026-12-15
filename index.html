@@ -109,7 +109,7 @@
       height: 24px;
     }
 
-    #pin-screen {
+    #pin-screen, #schedule-lock-screen {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -120,6 +120,11 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+    }
+
+    #schedule-lock-screen {
+      z-index: 9998;
+      background: linear-gradient(145deg, #0f172a 0%, #7f1d1d 100%);
     }
 
     .pin-card {
@@ -1357,6 +1362,51 @@
       margin-bottom: 8px;
     }
 
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .toggle-pill {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-pill.on {
+      background: var(--brand-primary);
+    }
+
+    .toggle-pill.on::after {
+      transform: translateX(24px);
+    }
+
     .toast-container {
       position: fixed;
       top: 16px;
@@ -1454,6 +1504,22 @@
     <div class="modal-box" id="custom-modal-content"></div>
   </div>
 
+  <div id="schedule-lock-screen" class="hidden">
+    <div class="pin-card">
+      <div class="pin-brand-badge" style="background:var(--danger);box-shadow:0 8px 20px rgba(225,29,72,0.35);">
+        <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="pin-title">Aplikasi Terkunci</div>
+      <div class="pin-subtitle" id="schedule-lock-desc">Di luar jam operasional kasir.</div>
+      <div style="margin:14px 0;padding:10px 12px;border-radius:12px;background:var(--danger-soft);color:#9f1239;font-size:0.8rem;font-weight:700;" id="schedule-lock-hours">
+        Jam Operasional: 08:00 - 22:00
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:8px;">Masukkan <strong>PIN Admin (6 Digit)</strong> untuk masuk di luar jam operasional:</div>
+      <input type="password" id="schedule-unlock-admin-input" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.35rem;letter-spacing:0.35em;font-weight:800;margin-bottom:12px;" placeholder="••••••" autocomplete="off">
+      <button type="button" class="btn-primary" id="btn-schedule-admin-unlock" style="width:100%;padding:14px;">Buka Akses Admin</button>
+    </div>
+  </div>
+
   <div id="pin-screen">
     <div class="pin-card">
       <div class="pin-brand-badge">
@@ -1504,6 +1570,9 @@
         </span>
         <input type="search" id="global-search-input" placeholder="Cari menu...">
       </div>
+      <button type="button" class="icon-btn" id="btn-fullscreen-toggle" title="Layar Penuh">
+        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
     </header>
 
     <div id="drawer-backdrop" class="drawer-backdrop"></div>
@@ -1525,6 +1594,10 @@
         <button type="button" class="nav-item" data-view="tables">
           <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           <span>Status Meja & Tagihan</span>
+        </button>
+        <button type="button" class="nav-item" data-view="cashier-lock">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Kunci Kasir (Jam Operasi)</span>
         </button>
         <button type="button" class="nav-item" data-view="printer">
           <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -1585,7 +1658,9 @@
       RECEIPT_COUNTER: 'kadealju_receipt_counter',
       QUEUE_COUNTER: 'kadealju_queue_counter',
       TABLE_ORDERS: 'kadealju_table_orders',
-      TOTAL_TABLES: 'kadealju_total_tables'
+      TOTAL_TABLES: 'kadealju_total_tables',
+      SCHEDULE_LOCK_CFG: 'kadealju_schedule_lock_cfg',
+      DEVICE_BACKUP_META: 'kadealju_device_backup_meta'
     };
 
     const ICONS = {
@@ -1611,7 +1686,9 @@
       whatsapp: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
       shield: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
       users: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-      xCircle: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+      xCircle: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      folder: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+      clock: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
     };
 
     const DEFAULT_MENUS = [
@@ -1645,6 +1722,12 @@
       ipAddress: '192.168.1.100'
     };
 
+    const DEFAULT_SCHEDULE_LOCK_CFG = {
+      enabled: false,
+      openTime: '08:00',
+      closeTime: '22:00'
+    };
+
     const state = {
       pinInput: '',
       pinMode: 'login',
@@ -1660,7 +1743,9 @@
       queueNumber: 'A-01',
       paymentMethod: 'Cash',
       cashReceived: 0,
-      lastTransaction: null
+      lastTransaction: null,
+      adminScheduleOverride: false,
+      cashierLockUnlocked: false
     };
 
     function getStorage(key, fallback) {
@@ -1725,6 +1810,224 @@
       if (!localStorage.getItem(DB_KEYS.QUEUE_COUNTER)) setStorage(DB_KEYS.QUEUE_COUNTER, 1);
       if (!localStorage.getItem(DB_KEYS.TABLE_ORDERS)) setStorage(DB_KEYS.TABLE_ORDERS, []);
       if (!localStorage.getItem(DB_KEYS.TOTAL_TABLES)) setStorage(DB_KEYS.TOTAL_TABLES, 24);
+      if (!localStorage.getItem(DB_KEYS.SCHEDULE_LOCK_CFG)) setStorage(DB_KEYS.SCHEDULE_LOCK_CFG, DEFAULT_SCHEDULE_LOCK_CFG);
+      if (!localStorage.getItem(DB_KEYS.DEVICE_BACKUP_META)) setStorage(DB_KEYS.DEVICE_BACKUP_META, { folderName: '', autoSave: false, lastSaved: '' });
+    }
+
+    const BACKUP_IDB_NAME = 'kadealju_fs_handles';
+    const BACKUP_IDB_STORE = 'handles';
+
+    function openBackupHandleDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(BACKUP_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(BACKUP_IDB_STORE)) {
+            db.createObjectStore(BACKUP_IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveBackupDirHandle(handle) {
+      try {
+        const db = await openBackupHandleDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(BACKUP_IDB_STORE, 'readwrite');
+          tx.objectStore(BACKUP_IDB_STORE).put(handle, 'backup_dir');
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadBackupDirHandle() {
+      try {
+        const db = await openBackupHandleDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(BACKUP_IDB_STORE, 'readonly');
+          const req = tx.objectStore(BACKUP_IDB_STORE).get('backup_dir');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildFullBackupObject() {
+      return {
+        app: 'KADEAL JU POS',
+        exportedAt: new Date().toISOString(),
+        menus: getStorage(DB_KEYS.MENUS, DEFAULT_MENUS),
+        receiptCfg: getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG),
+        printerCfg: getStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG),
+        scheduleLockCfg: getStorage(DB_KEYS.SCHEDULE_LOCK_CFG, DEFAULT_SCHEDULE_LOCK_CFG),
+        transactions: getStorage(DB_KEYS.TRANSACTIONS, []),
+        tableOrders: getStorage(DB_KEYS.TABLE_ORDERS, []),
+        counter: getStorage(DB_KEYS.RECEIPT_COUNTER, 1001),
+        queueCounter: getStorage(DB_KEYS.QUEUE_COUNTER, 1),
+        totalTables: getStorage(DB_KEYS.TOTAL_TABLES, 24)
+      };
+    }
+
+    async function writeBackupToLinkedFolder(silent = true) {
+      const meta = getStorage(DB_KEYS.DEVICE_BACKUP_META, { folderName: '', autoSave: false, lastSaved: '' });
+      if (!meta.autoSave) return false;
+      const dirHandle = await loadBackupDirHandle();
+      if (!dirHandle) return false;
+      try {
+        const perm = await dirHandle.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') return false;
+        const fileHandle = await dirHandle.getFileHandle('KADEALJU-AutoBackup.json', { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(JSON.stringify(buildFullBackupObject(), null, 2));
+        await writable.close();
+        meta.lastSaved = formatDateTimePro(new Date()).fullStr;
+        setStorage(DB_KEYS.DEVICE_BACKUP_META, meta);
+        if (!silent) showToast(`Tersimpan ke folder HP: ${meta.folderName}/KADEALJU-AutoBackup.json`);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function connectPhoneBackupFolder() {
+      if (typeof window.showDirectoryPicker !== 'function') {
+        downloadDeviceBackupFile('KADEALJU-Backup-HP.json');
+        showToast('Browser HP mengunduh file backup langsung ke folder Download HP Anda');
+        return;
+      }
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        await saveBackupDirHandle(dirHandle);
+        const meta = {
+          folderName: dirHandle.name || 'Folder HP',
+          autoSave: true,
+          lastSaved: formatDateTimePro(new Date()).fullStr
+        };
+        setStorage(DB_KEYS.DEVICE_BACKUP_META, meta);
+        await writeBackupToLinkedFolder(false);
+        if (state.activeView === 'settings') renderSettingsView();
+      } catch (e) {
+        if (e && e.name !== 'AbortError') {
+          downloadDeviceBackupFile('KADEALJU-Backup-HP.json');
+          showToast('File backup diunduh ke penyimpanan HP Anda');
+        }
+      }
+    }
+
+    function downloadDeviceBackupFile(customFilename) {
+      const backupData = buildFullBackupObject();
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = customFilename || `Backup-KADEALJU-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      const meta = getStorage(DB_KEYS.DEVICE_BACKUP_META, { folderName: '', autoSave: false, lastSaved: '' });
+      meta.lastSaved = formatDateTimePro(new Date()).fullStr;
+      setStorage(DB_KEYS.DEVICE_BACKUP_META, meta);
+    }
+
+    function applyImportedBackupData(parsed) {
+      if (parsed.menus) setStorage(DB_KEYS.MENUS, parsed.menus);
+      if (parsed.receiptCfg) setStorage(DB_KEYS.RECEIPT_CFG, parsed.receiptCfg);
+      if (parsed.printerCfg) setStorage(DB_KEYS.PRINTER_CFG, parsed.printerCfg);
+      if (parsed.scheduleLockCfg) setStorage(DB_KEYS.SCHEDULE_LOCK_CFG, parsed.scheduleLockCfg);
+      if (parsed.transactions) setStorage(DB_KEYS.TRANSACTIONS, parsed.transactions);
+      if (parsed.tableOrders) setStorage(DB_KEYS.TABLE_ORDERS, parsed.tableOrders);
+      if (parsed.counter) setStorage(DB_KEYS.RECEIPT_COUNTER, parsed.counter);
+      if (parsed.queueCounter) setStorage(DB_KEYS.QUEUE_COUNTER, parsed.queueCounter);
+      if (parsed.totalTables) setStorage(DB_KEYS.TOTAL_TABLES, parsed.totalTables);
+      syncStoreBranding();
+      syncPrinterStatusBadge();
+    }
+
+    function parseTimeMinutes(hhmm) {
+      const parts = String(hhmm || '00:00').split(':');
+      const h = Math.max(0, Math.min(23, Number(parts[0] || 0)));
+      const m = Math.max(0, Math.min(59, Number(parts[1] || 0)));
+      return h * 60 + m;
+    }
+
+    function isWithinOperatingHours(cfg) {
+      if (!cfg || !cfg.enabled) return true;
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const openMins = parseTimeMinutes(cfg.openTime);
+      const closeMins = parseTimeMinutes(cfg.closeTime);
+      if (openMins === closeMins) return true;
+      if (openMins < closeMins) {
+        return nowMins >= openMins && nowMins < closeMins;
+      }
+      return nowMins >= openMins || nowMins < closeMins;
+    }
+
+    function enforceScheduleLockIfNeeded() {
+      const cfg = getStorage(DB_KEYS.SCHEDULE_LOCK_CFG, DEFAULT_SCHEDULE_LOCK_CFG);
+      const lockOverlay = document.getElementById('schedule-lock-screen');
+      if (!lockOverlay) return;
+
+      if (!cfg.enabled) {
+        state.adminScheduleOverride = false;
+        lockOverlay.classList.add('hidden');
+        return;
+      }
+
+      const openNow = isWithinOperatingHours(cfg);
+      if (openNow) {
+        state.adminScheduleOverride = false;
+        lockOverlay.classList.add('hidden');
+        return;
+      }
+
+      if (state.adminScheduleOverride) {
+        lockOverlay.classList.add('hidden');
+        return;
+      }
+
+      const hasPinConfigured = Boolean(getStorage(DB_KEYS.PIN_HASH, ''));
+      if (!hasPinConfigured) {
+        lockOverlay.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('schedule-lock-desc').textContent = 'Aplikasi kasir otomatis terkunci di luar jam operasional.';
+      document.getElementById('schedule-lock-hours').textContent = `Jam Operasional: ${cfg.openTime} – ${cfg.closeTime} WIB`;
+      lockOverlay.classList.remove('hidden');
+    }
+
+    function requestAutoFullscreen() {
+      const el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+      try {
+        if (el.requestFullscreen) {
+          el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function toggleFullscreenManual() {
+      const el = document.documentElement;
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (e) {}
     }
 
     function formatQueueCode(num) {
@@ -1832,6 +2135,7 @@
     function renderApp() {
       syncStoreBranding();
       syncPrinterStatusBadge();
+      enforceScheduleLockIfNeeded();
 
       document.querySelectorAll('#drawer-nav-list .nav-item[data-view]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === state.activeView);
@@ -1849,6 +2153,9 @@
       } else if (state.activeView === 'tables') {
         updateBottomCheckoutBar();
         renderTablesView();
+      } else if (state.activeView === 'cashier-lock') {
+        updateBottomCheckoutBar();
+        renderCashierLockView();
       } else if (state.activeView === 'printer') {
         updateBottomCheckoutBar();
         renderPrinterView();
@@ -2290,6 +2597,7 @@
           const existingOcc = getActiveOccupiedTable(tNum);
           const cName = String(state.customerName || '').trim() || (existingOcc ? 'Kawan Gabung' : `Pelanggan Meja ${tNum}`);
           saveOrderToTableTab(tNum, cName, state.cart, false, 'Cash', true);
+          writeBackupToLinkedFolder(true);
           state.cart = [];
           state.customerName = '';
           state.joinExistingTable = false;
@@ -2584,6 +2892,7 @@
       allTx.unshift(tx);
       setStorage(DB_KEYS.TRANSACTIONS, allTx);
       setStorage(DB_KEYS.RECEIPT_COUNTER, counter + 1);
+      writeBackupToLinkedFolder(true);
 
       state.lastTransaction = tx;
       state.cart = [];
@@ -2988,6 +3297,7 @@
             if (paidItems.length === 0) return;
             setStorage(DB_KEYS.TABLE_ORDERS, latestOrders);
             const tx = recordSplitTableTransaction(currentOrder, paidItems, splitPayMethod);
+            writeBackupToLinkedFolder(true);
             showToast(`Pembayaran pribadi Meja ${tableNum} lunas!`);
             renderTablesView();
             showTableReceiptModal(tx, () => openTableDetailModal(tableNum));
@@ -3009,6 +3319,7 @@
             if (paidItems.length === 0) return;
             setStorage(DB_KEYS.TABLE_ORDERS, latestOrders);
             const tx = recordSplitTableTransaction(currentOrder, paidItems, splitPayMethod);
+            writeBackupToLinkedFolder(true);
             showToast(`Seluruh sisa tagihan Meja ${tableNum} dilunasi!`);
             renderTablesView();
             showTableReceiptModal(tx, () => openTableDetailModal(tableNum));
@@ -3043,6 +3354,7 @@
           clearBtn.onclick = () => {
             const filtered = latestOrders.filter(o => o.tableNumber !== tableNum);
             setStorage(DB_KEYS.TABLE_ORDERS, filtered);
+            writeBackupToLinkedFolder(true);
             closeModal();
             showToast(`Meja ${tableNum} telah dikosongkan dan siap untuk tamu berikutnya`);
             renderTablesView();
@@ -3255,6 +3567,7 @@
             latest[idx] = draft;
             setStorage(DB_KEYS.TABLE_ORDERS, latest);
           }
+          writeBackupToLinkedFolder(true);
           showToast(`Koreksi Meja ${tableNum} disimpan`);
           renderTablesView();
           openTableDetailModal(tableNum);
@@ -3262,6 +3575,7 @@
         document.getElementById('cor-delete-order').onclick = () => {
           const latest = getStorage(DB_KEYS.TABLE_ORDERS, []).filter(o => o.tableNumber !== tableNum);
           setStorage(DB_KEYS.TABLE_ORDERS, latest);
+          writeBackupToLinkedFolder(true);
           closeModal();
           showToast(`Data Meja ${tableNum} dihapus`);
           renderTablesView();
@@ -3269,6 +3583,176 @@
       };
 
       renderCorrection();
+    }
+
+    function renderCashierLockView() {
+      const viewport = document.getElementById('main-viewport');
+      const hasAdminPin = Boolean(getStorage(DB_KEYS.ADMIN_PIN_HASH, ''));
+
+      if (!state.cashierLockUnlocked) {
+        viewport.innerHTML = `
+          <div class="flow-container">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Kunci Kasir (Jam Operasional)</h2>
+                <p class="section-subtitle">Otomatis mengunci aplikasi di luar jam buka toko</p>
+              </div>
+            </div>
+
+            <div class="card-panel" style="text-align:center;padding:26px 18px;">
+              <div style="width:52px;height:52px;border-radius:16px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                ${ICONS.lock}
+              </div>
+              <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">${hasAdminPin ? 'Verifikasi PIN Admin (6 Digit)' : 'Buat PIN Admin (6 Digit)'}</h3>
+              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:16px;max-width:360px;margin-left:auto;margin-right:auto;">
+                ${hasAdminPin
+                  ? 'Masukkan PIN Admin 6 digit (sama dengan PIN detail transaksi) untuk mengatur jadwal buka/tutup aplikasi.'
+                  : 'Belum ada PIN Admin 6 digit. Buat PIN Admin terlebih dahulu untuk mengaktifkan Kunci Kasir.'}
+              </p>
+              ${hasAdminPin ? `
+                <div style="max-width:260px;margin:0 auto 14px;">
+                  <input type="password" id="lock-view-admin-pin" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.4rem;letter-spacing:0.35em;font-weight:800;" placeholder="••••••" autocomplete="off">
+                </div>
+                <button type="button" class="btn-primary" id="btn-unlock-cashier-lock-cfg">Buka Pengaturan Kunci Kasir</button>
+              ` : `
+                <div style="max-width:260px;margin:0 auto 14px;display:flex;flex-direction:column;gap:8px;">
+                  <input type="password" id="lock-view-new-pin1" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;font-weight:800;" placeholder="PIN 6 Digit" autocomplete="off">
+                  <input type="password" id="lock-view-new-pin2" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;font-weight:800;" placeholder="Ulangi PIN" autocomplete="off">
+                </div>
+                <button type="button" class="btn-primary" id="btn-create-cashier-lock-pin">Buat PIN Admin & Lanjut</button>
+              `}
+            </div>
+          </div>
+        `;
+
+        if (hasAdminPin) {
+          const inp = document.getElementById('lock-view-admin-pin');
+          inp.focus();
+          const verifyLockAdmin = async () => {
+            const val = inp.value.trim();
+            if (!/^\d{6}$/.test(val)) {
+              showToast('PIN Admin harus 6 digit angka', 'error');
+              return;
+            }
+            const salt = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
+            const enteredHash = await hashPinSecure(val, salt);
+            const savedHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
+            if (enteredHash === savedHash) {
+              state.cashierLockUnlocked = true;
+              showToast('Akses Pengaturan Kunci Kasir dibuka');
+              renderCashierLockView();
+            } else {
+              inp.value = '';
+              inp.focus();
+              showToast('PIN Admin 6 digit salah!', 'error');
+            }
+          };
+          document.getElementById('btn-unlock-cashier-lock-cfg').onclick = verifyLockAdmin;
+          inp.onkeydown = (e) => {
+            if (e.key === 'Enter') verifyLockAdmin();
+          };
+        } else {
+          document.getElementById('btn-create-cashier-lock-pin').onclick = async () => {
+            const p1 = document.getElementById('lock-view-new-pin1').value.trim();
+            const p2 = document.getElementById('lock-view-new-pin2').value.trim();
+            if (!/^\d{6}$/.test(p1)) {
+              showToast('PIN Admin harus 6 digit angka', 'error');
+              return;
+            }
+            if (p1 !== p2) {
+              showToast('Konfirmasi PIN Admin tidak cocok', 'error');
+              return;
+            }
+            const salt = generateRandomSalt();
+            const hash = await hashPinSecure(p1, salt);
+            setStorage(DB_KEYS.ADMIN_PIN_SALT, salt);
+            setStorage(DB_KEYS.ADMIN_PIN_HASH, hash);
+            state.cashierLockUnlocked = true;
+            showToast('PIN Admin 6 digit berhasil dibuat');
+            renderCashierLockView();
+          };
+        }
+        return;
+      }
+
+      const cfg = getStorage(DB_KEYS.SCHEDULE_LOCK_CFG, DEFAULT_SCHEDULE_LOCK_CFG);
+      const openNow = isWithinOperatingHours(cfg);
+
+      viewport.innerHTML = `
+        <div class="flow-container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Kunci Kasir (Jam Operasional)</h2>
+              <p class="section-subtitle">Atur jam buka & jam tutup otomatis untuk keamanan operasional</p>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-relock-schedule-view">${ICONS.lock} Kunci Halaman Ini</button>
+          </div>
+
+          <div class="card-panel">
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:800;font-size:0.95rem;">Status Kunci Jam Operasional</div>
+                <div style="font-size:0.78rem;color:${cfg.enabled ? 'var(--brand-primary)' : 'var(--text-secondary)'};font-weight:700;">
+                  ${cfg.enabled ? 'AKTIF — App terkunci otomatis di luar jam operasi' : 'NONAKTIF — App bebas diakses kapan saja'}
+                </div>
+              </div>
+              <button type="button" id="toggle-schedule-enabled" class="toggle-pill ${cfg.enabled ? 'on' : ''}" aria-label="Aktifkan Kunci Kasir"></button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Jam Boleh Operasi (Buka)</label>
+                <input type="time" id="input-sched-open" class="form-control" style="font-family:var(--font-mono);font-size:1.05rem;font-weight:800;" value="${escapeHtml(cfg.openTime)}">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Jam Mengunci App (Tutup)</label>
+                <input type="time" id="input-sched-close" class="form-control" style="font-family:var(--font-mono);font-size:1.05rem;font-weight:800;" value="${escapeHtml(cfg.closeTime)}">
+              </div>
+            </div>
+
+            <div style="padding:12px;border-radius:12px;background:${openNow ? 'var(--brand-primary-soft)' : 'var(--warning-soft)'};color:${openNow ? '#065f46' : '#92400e'};font-size:0.8rem;font-weight:700;margin-bottom:14px;">
+              ${cfg.enabled
+                ? (openNow
+                  ? `Saat ini (${formatDateTimePro(new Date()).timeStr}) berada DALAM jam operasional (${cfg.openTime} – ${cfg.closeTime}).`
+                  : `Saat ini (${formatDateTimePro(new Date()).timeStr}) berada DI LUAR jam operasional (${cfg.openTime} – ${cfg.closeTime}). Hanya Admin yang bisa membuka.`)
+                : 'Aktifkan sakelar di atas untuk memberlakukan pembatasan jam operasional.'}
+            </div>
+
+            <button type="button" class="btn-primary" id="btn-save-schedule-lock" style="width:100%;padding:14px;">
+              Simpan Pengaturan Kunci Kasir
+            </button>
+          </div>
+        </div>
+      `;
+
+      let draftEnabled = Boolean(cfg.enabled);
+      const toggleBtn = document.getElementById('toggle-schedule-enabled');
+      toggleBtn.onclick = () => {
+        draftEnabled = !draftEnabled;
+        toggleBtn.classList.toggle('on', draftEnabled);
+      };
+
+      document.getElementById('btn-relock-schedule-view').onclick = () => {
+        state.cashierLockUnlocked = false;
+        renderCashierLockView();
+      };
+
+      document.getElementById('btn-save-schedule-lock').onclick = () => {
+        const openTime = document.getElementById('input-sched-open').value || '08:00';
+        const closeTime = document.getElementById('input-sched-close').value || '22:00';
+        const nextCfg = {
+          enabled: draftEnabled,
+          openTime,
+          closeTime
+        };
+        setStorage(DB_KEYS.SCHEDULE_LOCK_CFG, nextCfg);
+        state.adminScheduleOverride = !isWithinOperatingHours(nextCfg) && nextCfg.enabled;
+        writeBackupToLinkedFolder(true);
+        showToast(draftEnabled
+          ? `Kunci Kasir aktif (${openTime} – ${closeTime})`
+          : 'Kunci Kasir dinonaktifkan');
+        renderCashierLockView();
+      };
     }
 
     function renderPrinterView() {
@@ -3338,6 +3822,7 @@
         cfg.mode = modeSelect.value;
         cfg.ipAddress = document.getElementById('printer-ip-input').value.trim() || '192.168.1.100';
         setStorage(DB_KEYS.PRINTER_CFG, cfg);
+        writeBackupToLinkedFolder(true);
         showToast('Pengaturan printer disimpan');
       };
 
@@ -3465,6 +3950,7 @@
           showConfirmModal('Hapus Menu?', `Menu "${item.name}" akan dihapus permanen dari daftar.`, () => {
             const updated = menus.filter(m => m.id !== item.id);
             setStorage(DB_KEYS.MENUS, updated);
+            writeBackupToLinkedFolder(true);
             showToast('Menu berhasil dihapus');
             renderMenuManagerView();
           }, 'Hapus', true);
@@ -3609,6 +4095,7 @@
         }
 
         setStorage(DB_KEYS.MENUS, menus);
+        writeBackupToLinkedFolder(true);
         closeModal();
         showToast(isEdit ? 'Menu diperbarui' : 'Menu baru ditambahkan');
         renderMenuManagerView();
@@ -3664,6 +4151,7 @@
           bottomNote: document.getElementById('rc-bottom').value.trim()
         };
         setStorage(DB_KEYS.RECEIPT_CFG, updated);
+        writeBackupToLinkedFolder(true);
         syncStoreBranding();
         showToast('Pengaturan struk berhasil disimpan');
       };
@@ -4104,6 +4592,7 @@
             latestList[targetIdx] = draft;
             setStorage(DB_KEYS.TRANSACTIONS, latestList);
           }
+          writeBackupToLinkedFolder(true);
           closeModal();
           showToast('Detail transaksi berhasil diperbarui');
           renderHistoryView();
@@ -4113,6 +4602,7 @@
           showConfirmModal('Hapus Transaksi Permanen?', `Transaksi ${draft.receiptNo} akan dihapus dari riwayat & laporan omzet.`, () => {
             const latestList = getStorage(DB_KEYS.TRANSACTIONS, []).filter(t => t.id !== txId);
             setStorage(DB_KEYS.TRANSACTIONS, latestList);
+            writeBackupToLinkedFolder(true);
             showToast('Transaksi telah dihapus');
             renderHistoryView();
           }, 'Ya, Hapus', true);
@@ -4184,13 +4674,33 @@
       const viewport = document.getElementById('main-viewport');
       const previewIconUrl = generateAppIconDataUrl(192);
       const hasAdminPin = Boolean(getStorage(DB_KEYS.ADMIN_PIN_HASH, ''));
+      const backupMeta = getStorage(DB_KEYS.DEVICE_BACKUP_META, { folderName: '', autoSave: false, lastSaved: '' });
 
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
               <h2 class="section-title">Pengaturan Sistem & Keamanan</h2>
-              <p class="section-subtitle">Kelola PIN terenkripsi SHA-256, ikon GitHub PWA, dan cadangan database</p>
+              <p class="section-subtitle">Kelola PIN terenkripsi SHA-256, folder backup HP, & cadangan database</p>
+            </div>
+          </div>
+
+          <div class="card-panel" style="border-color:#6ee7b7;">
+            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">Penyimpanan Backup ke Folder HP / File Perangkat</h3>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">
+              Pilih folder sendiri di HP (misal buat folder <code>KADEAL-JU-BACKUP</code> di File Saya) agar data otomatis tersimpan ke memori HP. Jika cache browser terhapus, data tetap aman di folder HP.
+            </p>
+            <div style="padding:11px 12px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border-color);font-size:0.78rem;margin-bottom:12px;">
+              <div><strong>Folder Terhubung:</strong> ${backupMeta.folderName ? `<span style="color:var(--brand-primary);font-weight:800;">${escapeHtml(backupMeta.folderName)}/KADEALJU-AutoBackup.json</span>` : '<span style="color:var(--text-muted);">Belum memilih folder HP</span>'}</div>
+              ${backupMeta.lastSaved ? `<div style="margin-top:3px;color:var(--text-secondary);"><strong>Backup Terakhir:</strong> ${escapeHtml(backupMeta.lastSaved)}</div>` : ''}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="btn-primary" id="btn-link-phone-folder">${ICONS.folder} Pilih / Buat Folder Backup di HP</button>
+              <button type="button" class="btn-secondary" id="btn-export-backup">${ICONS.download} Simpan File Backup (.json)</button>
+              <label class="btn-secondary" style="cursor:pointer;">
+                ${ICONS.upload} Pulihkan dari File HP (.json)
+                <input type="file" id="input-import-backup" accept=".json" class="hidden">
+              </label>
             </div>
           </div>
 
@@ -4215,25 +4725,25 @@
           </div>
 
           <div class="card-panel">
-            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">${hasAdminPin ? 'Ubah' : 'Buat'} PIN Rahasia Detail Transaksi (6 Digit)</h3>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">Digunakan untuk mengunci fitur Edit & Hapus Detail Transaksi (tersimpan acak & terenkripsi SHA-256).</p>
+            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">${hasAdminPin ? 'Ubah' : 'Buat'} PIN Admin (6 Digit)</h3>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">Digunakan untuk mengunci fitur Edit/Hapus Detail Transaksi serta Kunci Kasir (Jam Operasional).</p>
             ${hasAdminPin ? `
               <div class="form-group">
-                <label class="form-label">PIN Rahasia Lama (6 Digit)</label>
+                <label class="form-label">PIN Admin Lama (6 Digit)</label>
                 <input type="password" id="old-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
               </div>
             ` : ''}
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <div class="form-group">
-                <label class="form-label">PIN Rahasia Baru (6 Digit)</label>
+                <label class="form-label">PIN Admin Baru (6 Digit)</label>
                 <input type="password" id="new-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
               </div>
               <div class="form-group">
-                <label class="form-label">Konfirmasi PIN Rahasia Baru</label>
+                <label class="form-label">Konfirmasi PIN Admin Baru</label>
                 <input type="password" id="confirm-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
               </div>
             </div>
-            <button type="button" class="btn-primary" id="btn-change-admin-pin">Simpan PIN Rahasia 6 Digit</button>
+            <button type="button" class="btn-primary" id="btn-change-admin-pin">Simpan PIN Admin 6 Digit</button>
           </div>
 
           <div class="card-panel">
@@ -4253,18 +4763,6 @@
             </div>
           </div>
 
-          <div class="card-panel">
-            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:6px;">Backup & Restore Database Offline (.json)</h3>
-            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Simpan seluruh menu, pengaturan struk, status meja, dan riwayat transaksi ke file cadangan.</p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <button type="button" class="btn-secondary" id="btn-export-backup">${ICONS.download} Export Backup (.json)</button>
-              <label class="btn-secondary" style="cursor:pointer;">
-                ${ICONS.upload} Import Backup (.json)
-                <input type="file" id="input-import-backup" accept=".json" class="hidden">
-              </label>
-            </div>
-          </div>
-
           <div class="card-panel" style="border-color:#fecdd3;">
             <h3 style="font-size:0.95rem;font-weight:800;color:var(--danger);margin-bottom:6px;">Sesi Kasir</h3>
             <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Kunci layar aplikasi kasir saat pergantian shift.</p>
@@ -4272,6 +4770,8 @@
           </div>
         </div>
       `;
+
+      document.getElementById('btn-link-phone-folder').onclick = connectPhoneBackupFolder;
 
       document.getElementById('btn-change-pin').onclick = async () => {
         const oldPin = document.getElementById('old-pin-input').value.trim();
@@ -4312,30 +4812,30 @@
         if (hasAdminPin) {
           const oldPin6 = document.getElementById('old-admin-pin-input').value.trim();
           if (!/^\d{6}$/.test(oldPin6)) {
-            showToast('Masukkan 6 digit PIN Rahasia lama', 'error');
+            showToast('Masukkan 6 digit PIN Admin lama', 'error');
             return;
           }
           const currentSalt6 = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
           const oldHash6 = await hashPinSecure(oldPin6, currentSalt6);
           const currentSavedHash6 = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
           if (oldHash6 !== currentSavedHash6) {
-            showToast('PIN Rahasia lama tidak sesuai!', 'error');
+            showToast('PIN Admin lama tidak sesuai!', 'error');
             return;
           }
         }
         if (!/^\d{6}$/.test(p1)) {
-          showToast('PIN Rahasia baru harus 6 digit angka', 'error');
+          showToast('PIN Admin baru harus 6 digit angka', 'error');
           return;
         }
         if (p1 !== p2) {
-          showToast('Konfirmasi PIN Rahasia baru tidak cocok', 'error');
+          showToast('Konfirmasi PIN Admin baru tidak cocok', 'error');
           return;
         }
         const newSalt6 = generateRandomSalt();
         const newHash6 = await hashPinSecure(p1, newSalt6);
         setStorage(DB_KEYS.ADMIN_PIN_SALT, newSalt6);
         setStorage(DB_KEYS.ADMIN_PIN_HASH, newHash6);
-        showToast('PIN Rahasia 6 digit berhasil disimpan');
+        showToast('PIN Admin 6 digit berhasil disimpan');
         renderSettingsView();
       };
 
@@ -4343,22 +4843,9 @@
       document.getElementById('btn-dl-icon-512').onclick = () => downloadGeneratedIcon(512);
 
       document.getElementById('btn-export-backup').onclick = () => {
-        const backupData = {
-          menus: getStorage(DB_KEYS.MENUS, DEFAULT_MENUS),
-          receiptCfg: getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG),
-          printerCfg: getStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG),
-          transactions: getStorage(DB_KEYS.TRANSACTIONS, []),
-          tableOrders: getStorage(DB_KEYS.TABLE_ORDERS, []),
-          counter: getStorage(DB_KEYS.RECEIPT_COUNTER, 1001)
-        };
-        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Backup-KADEALJU-${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('File backup JSON berhasil diunduh');
+        downloadDeviceBackupFile(`Backup-KADEALJU-${Date.now()}.json`);
+        showToast('File backup JSON berhasil diunduh ke HP');
+        renderSettingsView();
       };
 
       document.getElementById('input-import-backup').onchange = (e) => {
@@ -4368,15 +4855,9 @@
         reader.onload = (ev) => {
           try {
             const parsed = JSON.parse(ev.target.result);
-            if (parsed.menus) setStorage(DB_KEYS.MENUS, parsed.menus);
-            if (parsed.receiptCfg) setStorage(DB_KEYS.RECEIPT_CFG, parsed.receiptCfg);
-            if (parsed.printerCfg) setStorage(DB_KEYS.PRINTER_CFG, parsed.printerCfg);
-            if (parsed.transactions) setStorage(DB_KEYS.TRANSACTIONS, parsed.transactions);
-            if (parsed.tableOrders) setStorage(DB_KEYS.TABLE_ORDERS, parsed.tableOrders);
-            if (parsed.counter) setStorage(DB_KEYS.RECEIPT_COUNTER, parsed.counter);
-            syncStoreBranding();
-            syncPrinterStatusBadge();
-            showToast('Restore backup berhasil!');
+            applyImportedBackupData(parsed);
+            showToast('Data berhasil dipulihkan dari file HP!');
+            renderSettingsView();
           } catch (err) {
             showToast('File backup tidak valid', 'error');
           }
@@ -4436,6 +4917,7 @@
         setStorage(DB_KEYS.LOGGED_IN, false);
         state.pinInput = '';
         state.pinMode = 'login';
+        state.cashierLockUnlocked = false;
         updatePinScreenPrompts();
         updatePinDots();
         document.getElementById('app-shell').classList.add('hidden');
@@ -4467,8 +4949,52 @@
     function bindEvents() {
       lockWebZoom();
 
+      const autoFsHandler = () => {
+        requestAutoFullscreen();
+      };
+      document.addEventListener('pointerdown', autoFsHandler, { once: true });
+
+      document.getElementById('btn-fullscreen-toggle').onclick = toggleFullscreenManual;
+
+      document.getElementById('btn-schedule-admin-unlock').onclick = async () => {
+        const inp = document.getElementById('schedule-unlock-admin-input');
+        const val = inp.value.trim();
+        const savedAdminHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
+        if (!savedAdminHash) {
+          state.adminScheduleOverride = true;
+          document.getElementById('schedule-lock-screen').classList.add('hidden');
+          showToast('Akses dibuka (Silakan buat PIN Admin 6 digit di Pengaturan)');
+          return;
+        }
+        if (!/^\d{6}$/.test(val)) {
+          showToast('Masukkan 6 digit PIN Admin', 'error');
+          return;
+        }
+        const salt = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
+        const enteredHash = await hashPinSecure(val, salt);
+        if (enteredHash === savedAdminHash) {
+          inp.value = '';
+          state.adminScheduleOverride = true;
+          document.getElementById('schedule-lock-screen').classList.add('hidden');
+          showToast('Kunci jam operasional dibuka oleh Admin');
+        } else {
+          inp.value = '';
+          inp.focus();
+          showToast('PIN Admin 6 digit salah!', 'error');
+        }
+      };
+
+      document.getElementById('schedule-unlock-admin-input').onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          document.getElementById('btn-schedule-admin-unlock').click();
+        }
+      };
+
       document.querySelectorAll('#pin-screen .pin-key').forEach(btn => {
-        btn.onclick = () => handlePinKey(btn.dataset.key);
+        btn.onclick = () => {
+          requestAutoFullscreen();
+          handlePinKey(btn.dataset.key);
+        };
       });
 
       document.getElementById('btn-open-drawer').onclick = openDrawer;
@@ -4478,6 +5004,9 @@
       document.querySelectorAll('#drawer-nav-list .nav-item[data-view]').forEach(btn => {
         btn.onclick = () => {
           state.activeView = btn.dataset.view;
+          if (state.activeView !== 'cashier-lock') {
+            state.cashierLockUnlocked = false;
+          }
           if (state.activeView === 'pos' && !['Makanan', 'Minuman', 'Snack'].includes(state.posStep)) {
             state.posStep = 'Makanan';
           }
@@ -4519,6 +5048,8 @@
       document.getElementById('custom-modal').onclick = (e) => {
         if (e.target.id === 'custom-modal') closeModal();
       };
+
+      setInterval(enforceScheduleLockIfNeeded, 20000);
     }
 
     function formatRupiah(num) {
@@ -4724,6 +5255,7 @@
       syncStoreBranding();
       bindEvents();
       registerServiceWorker();
+      enforceScheduleLockIfNeeded();
 
       const hasPinConfigured = Boolean(getStorage(DB_KEYS.PIN_HASH, ''));
       const authenticated = isSessionAuthenticated();
