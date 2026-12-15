@@ -1,8 +1,9 @@
-const CACHE_NAME = 'kadeal-ju-pos-v6';
+const CACHE_NAME = 'kadeal-ju-pos-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './assets/Favicon%20Kadeal%20JU.jpeg'
 ];
 
 self.addEventListener('install', (event) => {
