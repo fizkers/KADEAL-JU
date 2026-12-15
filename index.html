@@ -2,17 +2,18 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#059669">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="KADEAL JU">
   <meta name="description" content="Aplikasi Point of Sale (POS) Kasir Cafe 100% Offline dengan dukungan cetak thermal 58mm.">
   <title>KADEAL JU - POS Kasir Cafe</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23059669'/%3E%3Cpath d='M352 176h24a72 72 0 1 1 0 144h-24M112 176h240v152a72 72 0 0 1-72 72H184a72 72 0 0 1-72-72V176z' fill='none' stroke='%23ffffff' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='168' y1='96' x2='168' y2='132' stroke='%23ffffff' stroke-width='36' stroke-linecap='round'/%3E%3Cline x1='232' y1='96' x2='232' y2='132' stroke='%23ffffff' stroke-width='36' stroke-linecap='round'/%3E%3Cline x1='296' y1='96' x2='296' y2='132' stroke='%23ffffff' stroke-width='36' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/jpeg" href="./assets/Favicon%20Kadeal%20JU.jpeg">
+  <link rel="shortcut icon" type="image/jpeg" href="./assets/Favicon%20Kadeal%20JU.jpeg">
+  <link rel="apple-touch-icon" href="./assets/Favicon%20Kadeal%20JU.jpeg">
   <style>
     :root {
       --bg-app: #f1f5f9;
@@ -45,14 +46,20 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html, body {
-      height: 100%;
+      width: 100vw;
+      min-height: 100dvh;
+      height: 100dvh;
       font-family: var(--font-sans);
       background-color: var(--bg-app);
       color: var(--text-primary);
-      overflow-x: hidden;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
       font-size: 15px;
       line-height: 1.45;
     }
@@ -105,6 +112,8 @@
     #pin-screen {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100dvh;
       z-index: 9999;
       background: linear-gradient(145deg, #0f172a 0%, #064e3b 100%);
       display: flex;
@@ -222,8 +231,9 @@
     #app-shell {
       display: flex;
       flex-direction: column;
+      width: 100vw;
       height: 100dvh;
-      max-width: 100%;
+      max-width: 100vw;
       overflow: hidden;
     }
 
@@ -435,6 +445,7 @@
 
     .main-viewport {
       flex: 1;
+      width: 100%;
       overflow-y: auto;
       padding-bottom: 112px;
     }
@@ -495,7 +506,8 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       padding: 14px;
-      max-width: 1200px;
+      width: 100%;
+      max-width: 1400px;
       margin: 0 auto;
     }
 
@@ -509,7 +521,7 @@
 
     @media (min-width: 1024px) {
       .menu-grid {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
       }
     }
 
@@ -757,10 +769,15 @@
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .flow-container {
-      max-width: 720px;
+      width: 100%;
+      max-width: 960px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -771,6 +788,7 @@
       justify-content: space-between;
       margin-bottom: 14px;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .section-title {
@@ -880,6 +898,60 @@
       font-weight: 800;
     }
 
+    .table-quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .table-quick-pill {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-elevated);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .table-quick-pill.occupied {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #334155;
+    }
+
+    .table-quick-pill.active {
+      background: var(--brand-primary);
+      color: #fff;
+      border-color: var(--brand-primary);
+    }
+
+    .table-quick-pill.occupied.active {
+      background: #475569;
+      border-color: #1e293b;
+      color: #fff;
+    }
+
+    .occupied-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      border: 1.5px solid #94a3b8;
+      color: #1e293b;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .pay-total-banner {
       background: linear-gradient(135deg, #0f172a 0%, #065f46 100%);
       color: #fff;
@@ -933,23 +1005,62 @@
       color: #065f46;
     }
 
+    .cash-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .cash-prefix {
+      position: absolute;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
     .cash-input-large {
       width: 100%;
-      height: 54px;
-      padding: 0 16px;
+      height: 56px;
+      padding: 0 16px 0 46px;
       font-family: var(--font-mono);
-      font-size: 1.35rem;
-      font-weight: 700;
+      font-size: 1.4rem;
+      font-weight: 800;
       border-radius: 14px;
       border: 2px solid var(--border-color);
       background: var(--bg-elevated);
       color: var(--text-primary);
       outline: none;
+      letter-spacing: 0.02em;
     }
 
     .cash-input-large:focus {
       border-color: var(--brand-primary);
       background: #fff;
+    }
+
+    .cash-magnitude-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #f1f5f9;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .magnitude-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-primary-soft);
+      color: #065f46;
+      font-weight: 800;
+      font-size: 0.72rem;
     }
 
     .quick-cash-grid {
@@ -997,6 +1108,133 @@
       background: var(--danger-soft);
       border-color: #fecdd3;
       color: var(--danger);
+    }
+
+    .cinema-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .cinema-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .cinema-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .cinema-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .seat-box {
+      border-radius: 14px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      min-height: 108px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seat-box:active {
+      transform: scale(0.95);
+    }
+
+    .seat-box.status-lunas {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .seat-box.status-separuh {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .seat-box.status-belum {
+      background: #fff1f2;
+      border-color: #f43f5e;
+      color: #9f1239;
+    }
+
+    .seat-box.status-kosong {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .seat-number {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .seat-center-cta {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+      margin: 6px 0;
+    }
+
+    .seat-box.status-lunas .seat-center-cta {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .seat-box.status-separuh .seat-center-cta {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .seat-box.status-belum .seat-center-cta {
+      background: #e11d48;
+      color: #fff;
+    }
+
+    .seat-status-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .receipt-preview-wrapper {
@@ -1075,6 +1313,12 @@
       margin-bottom: 14px;
     }
 
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .stat-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
@@ -1093,6 +1337,12 @@
       font-weight: 800;
       color: var(--text-primary);
       margin-top: 4px;
+    }
+
+    .profit-chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-top: 8px;
     }
 
     .admin-list-item {
@@ -1163,7 +1413,7 @@
     .modal-box {
       background: var(--bg-surface);
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
       max-height: 88vh;
       overflow-y: auto;
       border-radius: 22px;
@@ -1209,8 +1459,8 @@
       <div class="pin-brand-badge">
         <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
       </div>
-      <div class="pin-title">KADEAL JU POS</div>
-      <div class="pin-subtitle">Masukkan 4 Digit PIN Kasir</div>
+      <div class="pin-title" id="pin-screen-title">KADEAL JU POS</div>
+      <div class="pin-subtitle" id="pin-screen-subtitle">Masukkan 4 Digit PIN Kasir</div>
       <div class="pin-dots" id="pin-dots">
         <div class="pin-dot"></div>
         <div class="pin-dot"></div>
@@ -1272,6 +1522,10 @@
           <svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           <span>Kasir Utama</span>
         </button>
+        <button type="button" class="nav-item" data-view="tables">
+          <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Status Meja & Tagihan</span>
+        </button>
         <button type="button" class="nav-item" data-view="printer">
           <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
           <span>Printer Thermal 58mm</span>
@@ -1320,13 +1574,18 @@
   <script>
     const DB_KEYS = {
       PIN_HASH: 'kadealju_pin_hash',
+      PIN_SALT: 'kadealju_pin_salt',
       ADMIN_PIN_HASH: 'kadealju_admin_pin_hash',
+      ADMIN_PIN_SALT: 'kadealju_admin_pin_salt',
       LOGGED_IN: 'kadealju_logged_in',
       MENUS: 'kadealju_menus',
       RECEIPT_CFG: 'kadealju_receipt_cfg',
       PRINTER_CFG: 'kadealju_printer_cfg',
       TRANSACTIONS: 'kadealju_transactions',
-      RECEIPT_COUNTER: 'kadealju_receipt_counter'
+      RECEIPT_COUNTER: 'kadealju_receipt_counter',
+      QUEUE_COUNTER: 'kadealju_queue_counter',
+      TABLE_ORDERS: 'kadealju_table_orders',
+      TOTAL_TABLES: 'kadealju_total_tables'
     };
 
     const ICONS = {
@@ -1350,7 +1609,9 @@
       download: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
       lock: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
       whatsapp: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
-      shield: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+      shield: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      users: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      xCircle: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
     };
 
     const DEFAULT_MENUS = [
@@ -1386,11 +1647,17 @@
 
     const state = {
       pinInput: '',
+      pinMode: 'login',
+      setupTempPin: '',
       activeView: 'pos',
       posStep: 'Makanan',
       searchQuery: '',
       cart: [],
       orderType: 'Makan di Tempat',
+      tableNumber: '01',
+      customerName: '',
+      joinExistingTable: false,
+      queueNumber: 'A-01',
       paymentMethod: 'Cash',
       cashReceived: 0,
       lastTransaction: null
@@ -1411,6 +1678,21 @@
       } catch (e) {
         showToast('Penyimpanan penuh atau dibatasi browser', 'error');
       }
+    }
+
+    function isSessionAuthenticated() {
+      const val = getStorage(DB_KEYS.LOGGED_IN, false);
+      return val === true || val === 'true' || val === 1;
+    }
+
+    function generateRandomSalt() {
+      const arr = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
     async function hashPinSecure(pinStr, salt) {
@@ -1434,27 +1716,24 @@
       return 'kj_' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
     }
 
-    async function initStorage() {
-      try {
-        const legacyPin = getStorage('kadealju_pin', null);
-        if (!localStorage.getItem(DB_KEYS.PIN_HASH)) {
-          const initialPin = /^\d{4}$/.test(String(legacyPin)) ? String(legacyPin) : '1234';
-          const hashed = await hashPinSecure(initialPin, 'KADEALJU_POS_4');
-          setStorage(DB_KEYS.PIN_HASH, hashed);
-          localStorage.removeItem('kadealju_pin');
-        }
-        if (!localStorage.getItem(DB_KEYS.ADMIN_PIN_HASH)) {
-          const hashedAdmin = await hashPinSecure('123456', 'KADEALJU_ADMIN_6');
-          setStorage(DB_KEYS.ADMIN_PIN_HASH, hashedAdmin);
-        }
-        if (!localStorage.getItem(DB_KEYS.MENUS)) setStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
-        if (!localStorage.getItem(DB_KEYS.RECEIPT_CFG)) setStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
-        if (!localStorage.getItem(DB_KEYS.PRINTER_CFG)) setStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG);
-        if (!localStorage.getItem(DB_KEYS.TRANSACTIONS)) setStorage(DB_KEYS.TRANSACTIONS, []);
-        if (!localStorage.getItem(DB_KEYS.RECEIPT_COUNTER)) setStorage(DB_KEYS.RECEIPT_COUNTER, 1001);
-      } catch (e) {
-        showToast('Gagal menginisialisasi penyimpanan lokal', 'error');
-      }
+    function initStorage() {
+      if (!localStorage.getItem(DB_KEYS.MENUS)) setStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
+      if (!localStorage.getItem(DB_KEYS.RECEIPT_CFG)) setStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+      if (!localStorage.getItem(DB_KEYS.PRINTER_CFG)) setStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG);
+      if (!localStorage.getItem(DB_KEYS.TRANSACTIONS)) setStorage(DB_KEYS.TRANSACTIONS, []);
+      if (!localStorage.getItem(DB_KEYS.RECEIPT_COUNTER)) setStorage(DB_KEYS.RECEIPT_COUNTER, 1001);
+      if (!localStorage.getItem(DB_KEYS.QUEUE_COUNTER)) setStorage(DB_KEYS.QUEUE_COUNTER, 1);
+      if (!localStorage.getItem(DB_KEYS.TABLE_ORDERS)) setStorage(DB_KEYS.TABLE_ORDERS, []);
+      if (!localStorage.getItem(DB_KEYS.TOTAL_TABLES)) setStorage(DB_KEYS.TOTAL_TABLES, 24);
+    }
+
+    function formatQueueCode(num) {
+      return `A-${String(num).padStart(2, '0')}`;
+    }
+
+    function getNextQueuePreview() {
+      const q = Number(getStorage(DB_KEYS.QUEUE_COUNTER, 1));
+      return formatQueueCode(q);
     }
 
     function getCartItem(menuId) {
@@ -1567,6 +1846,9 @@
 
       if (state.activeView === 'pos') {
         renderPosView();
+      } else if (state.activeView === 'tables') {
+        updateBottomCheckoutBar();
+        renderTablesView();
       } else if (state.activeView === 'printer') {
         updateBottomCheckoutBar();
         renderPrinterView();
@@ -1711,6 +1993,39 @@
       });
     }
 
+    function normalizeTableCode(raw) {
+      const cleaned = String(raw || '').trim().toUpperCase();
+      if (!cleaned) return '01';
+      if (/^\d+$/.test(cleaned)) {
+        return cleaned.padStart(2, '0');
+      }
+      return cleaned;
+    }
+
+    function getActiveOccupiedTable(tableNum) {
+      const norm = normalizeTableCode(tableNum);
+      const tableOrders = getStorage(DB_KEYS.TABLE_ORDERS, []);
+      return tableOrders.find(o => o.tableNumber === norm && !o.archived && Array.isArray(o.items) && o.items.length > 0) || null;
+    }
+
+    function cancelCurrentOrder() {
+      showConfirmModal(
+        'Batalkan Pesanan?',
+        'Seluruh item di keranjang pesanan ini akan dihapus dan kembali ke halaman menu.',
+        () => {
+          state.cart = [];
+          state.customerName = '';
+          state.joinExistingTable = false;
+          state.cashReceived = 0;
+          state.posStep = 'Makanan';
+          showToast('Pesanan dibatalkan');
+          renderApp();
+        },
+        'Ya, Batalkan',
+        true
+      );
+    }
+
     function renderOrderTypeStep() {
       const viewport = document.getElementById('main-viewport');
       const { totalItems, totalPrice } = getCartTotals();
@@ -1719,6 +2034,10 @@
         state.posStep = 'Makanan';
         renderApp();
         return;
+      }
+
+      if (state.orderType === 'Dibungkus') {
+        state.queueNumber = getNextQueuePreview();
       }
 
       const itemsHtml = state.cart.map((item, idx) => `
@@ -1738,14 +2057,23 @@
         </div>
       `).join('');
 
+      const totalTables = Number(getStorage(DB_KEYS.TOTAL_TABLES, 24));
+      const quickCount = Math.max(12, Math.min(totalTables, 24));
+      const quickTables = Array.from({ length: quickCount }, (_, i) => String(i + 1).padStart(2, '0'));
+      const currentNormTable = normalizeTableCode(state.tableNumber);
+      const occupiedOrder = state.orderType === 'Makan di Tempat' ? getActiveOccupiedTable(currentNormTable) : null;
+
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
               <h2 class="section-title">Tipe Pesanan & Ringkasan</h2>
-              <p class="section-subtitle">Periksa detail pesanan dan pilih layanan penyajian</p>
+              <p class="section-subtitle">Pilih layanan penyajian dan lengkapi identitas pesanan</p>
             </div>
-            <button type="button" class="btn-secondary" id="btn-back-to-menu">${ICONS.arrowLeft} Menu</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" id="btn-back-to-menu">${ICONS.arrowLeft} Kembali ke Menu</button>
+              <button type="button" class="btn-danger" id="btn-cancel-order">${ICONS.xCircle} Batalkan Pesanan</button>
+            </div>
           </div>
 
           <div class="card-panel">
@@ -1760,6 +2088,62 @@
                 <div class="choice-label">Dibungkus</div>
               </div>
             </div>
+
+            ${state.orderType === 'Makan di Tempat' ? `
+              <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border-color);">
+                <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Nomor Meja</label>
+                    <input type="text" id="input-table-number" class="form-control" style="font-weight:800;font-family:var(--font-mono);" value="${escapeHtml(state.tableNumber)}" placeholder="01">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Nama Pemesan / Kawan Gabung</label>
+                    <input type="text" id="input-customer-name" class="form-control" value="${escapeHtml(state.customerName)}" placeholder="Contoh: Budi / Andi (Gabung)">
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;margin-top:10px;font-size:0.72rem;font-weight:700;color:var(--text-secondary);">
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#e2e8f0;border:1px solid #94a3b8;display:inline-block;"></span> Abu-abu: Sudah Ada Orangnya (Bisa Gabung)</span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:var(--bg-elevated);border:1px solid var(--border-color);display:inline-block;"></span> Putih: Kosong</span>
+                </div>
+                <div class="table-quick-pills" id="table-quick-pills-wrap">
+                  ${quickTables.map(t => {
+                    const occ = getActiveOccupiedTable(t);
+                    const isAct = currentNormTable === t;
+                    return `<button type="button" class="table-quick-pill ${occ ? 'occupied' : ''} ${isAct ? 'active' : ''}" data-qtable="${t}">Meja ${t}${occ ? ' • Terisi' : ''}</button>`;
+                  }).join('')}
+                </div>
+                <div id="occupied-table-notice-box">
+                  ${occupiedOrder ? `
+                    <div class="occupied-banner">
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-weight:800;display:flex;align-items:center;gap:6px;">
+                          ${ICONS.users} <span>Meja ${escapeHtml(currentNormTable)} Sudah Terisi (${escapeHtml(occupiedOrder.customerName)})</span>
+                        </div>
+                        <div style="font-size:0.74rem;color:#475569;margin-top:2px;">
+                          Kawan datang bergabung? Pesanan baru akan digabungkan ke Meja ${escapeHtml(currentNormTable)}.
+                        </div>
+                      </div>
+                      <button type="button" class="btn-primary" id="btn-join-table-mode" style="padding:8px 12px;font-size:0.76rem;white-space:nowrap;">
+                        ${state.joinExistingTable ? 'Mode Gabung Aktif' : 'Gabung Meja'}
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            ` : `
+              <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border-color);">
+                <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:end;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Nomor Antrean</label>
+                    <input type="text" id="input-queue-number" class="form-control" style="font-weight:800;font-family:var(--font-mono);background:var(--brand-primary-soft);color:#065f46;border-color:#6ee7b7;" value="${escapeHtml(state.queueNumber)}">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Nama Pemesan (Opsional)</label>
+                    <input type="text" id="input-customer-name" class="form-control" value="${escapeHtml(state.customerName)}" placeholder="Contoh: Rina">
+                  </div>
+                </div>
+              </div>
+            `}
           </div>
 
           <div class="card-panel">
@@ -1770,20 +2154,109 @@
             ${itemsHtml}
           </div>
 
-          <button type="button" class="btn-primary" id="btn-to-payment" style="width:100%;padding:15px;font-size:1rem;">
-            <span>Lanjut ke Pembayaran</span> ${ICONS.arrowRight}
-          </button>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="btn-primary" id="btn-to-payment" style="width:100%;padding:15px;font-size:1rem;">
+              <span>Lanjut ke Pembayaran</span> ${ICONS.arrowRight}
+            </button>
+            ${state.orderType === 'Makan di Tempat' ? `
+              <button type="button" class="btn-secondary" id="btn-save-table-unpaid" style="width:100%;padding:14px;font-size:0.92rem;border-color:var(--brand-primary);color:#065f46;">
+                <span>${occupiedOrder ? `Gabung & Tambah Pesanan ke Meja ${escapeHtml(currentNormTable)} (Bayar Nanti)` : 'Simpan Pesanan Meja (Bayar Nanti / Per Orang)'}</span>
+              </button>
+            ` : ''}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px;">
+              <button type="button" class="btn-secondary" id="btn-bottom-back-menu">${ICONS.arrowLeft} Kembali ke Menu</button>
+              <button type="button" class="btn-danger" id="btn-bottom-cancel-order">${ICONS.xCircle} Batalkan Pesanan</button>
+            </div>
+          </div>
         </div>
       `;
 
-      document.getElementById('btn-back-to-menu').onclick = () => {
-        state.posStep = 'Snack';
+      const goBackToMenuFn = () => {
+        state.posStep = 'Makanan';
         renderApp();
       };
+
+      document.getElementById('btn-back-to-menu').onclick = goBackToMenuFn;
+      document.getElementById('btn-bottom-back-menu').onclick = goBackToMenuFn;
+      document.getElementById('btn-cancel-order').onclick = cancelCurrentOrder;
+      document.getElementById('btn-bottom-cancel-order').onclick = cancelCurrentOrder;
 
       viewport.querySelectorAll('.choice-card').forEach(card => {
         card.onclick = () => {
           state.orderType = card.dataset.type;
+          if (state.orderType === 'Dibungkus') {
+            state.queueNumber = getNextQueuePreview();
+            state.joinExistingTable = false;
+          }
+          renderOrderTypeStep();
+        };
+      });
+
+      const tableInput = document.getElementById('input-table-number');
+      if (tableInput) {
+        tableInput.oninput = () => {
+          state.tableNumber = tableInput.value;
+          const normNow = normalizeTableCode(state.tableNumber);
+          state.joinExistingTable = Boolean(getActiveOccupiedTable(normNow));
+          viewport.querySelectorAll('.table-quick-pill').forEach(p => {
+            p.classList.toggle('active', p.dataset.qtable === normNow);
+          });
+          const occNow = getActiveOccupiedTable(normNow);
+          const noticeBox = document.getElementById('occupied-table-notice-box');
+          const saveBtn = document.getElementById('btn-save-table-unpaid');
+          if (noticeBox) {
+            noticeBox.innerHTML = occNow ? `
+              <div class="occupied-banner">
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:800;display:flex;align-items:center;gap:6px;">
+                    ${ICONS.users} <span>Meja ${escapeHtml(normNow)} Sudah Terisi (${escapeHtml(occNow.customerName)})</span>
+                  </div>
+                  <div style="font-size:0.74rem;color:#475569;margin-top:2px;">
+                    Kawan datang bergabung? Pesanan baru akan digabungkan ke Meja ${escapeHtml(normNow)}.
+                  </div>
+                </div>
+                <button type="button" class="btn-primary" id="btn-join-table-mode" style="padding:8px 12px;font-size:0.76rem;white-space:nowrap;">
+                  Mode Gabung Aktif
+                </button>
+              </div>
+            ` : '';
+          }
+          if (saveBtn) {
+            saveBtn.querySelector('span').textContent = occNow
+              ? `Gabung & Tambah Pesanan ke Meja ${normNow} (Bayar Nanti)`
+              : 'Simpan Pesanan Meja (Bayar Nanti / Per Orang)';
+          }
+        };
+      }
+
+      const joinBtn = document.getElementById('btn-join-table-mode');
+      if (joinBtn) {
+        joinBtn.onclick = () => {
+          state.joinExistingTable = true;
+          showToast(`Mode gabung Meja ${currentNormTable} aktif`);
+          const cInp = document.getElementById('input-customer-name');
+          if (cInp) cInp.focus();
+        };
+      }
+
+      const queueInput = document.getElementById('input-queue-number');
+      if (queueInput) {
+        queueInput.oninput = () => {
+          state.queueNumber = queueInput.value;
+        };
+      }
+
+      const custInput = document.getElementById('input-customer-name');
+      if (custInput) {
+        custInput.oninput = () => {
+          state.customerName = custInput.value;
+        };
+      }
+
+      viewport.querySelectorAll('.table-quick-pill').forEach(pill => {
+        pill.onclick = () => {
+          state.tableNumber = pill.dataset.qtable;
+          state.joinExistingTable = Boolean(getActiveOccupiedTable(state.tableNumber));
           renderOrderTypeStep();
         };
       });
@@ -1800,10 +2273,131 @@
       });
 
       document.getElementById('btn-to-payment').onclick = () => {
+        if (state.orderType === 'Makan di Tempat') {
+          state.tableNumber = normalizeTableCode(state.tableNumber);
+        } else {
+          state.queueNumber = String(state.queueNumber || getNextQueuePreview()).trim() || getNextQueuePreview();
+        }
         state.cashReceived = totalPrice;
         state.posStep = 'Payment';
         renderApp();
       };
+
+      const saveTableBtn = document.getElementById('btn-save-table-unpaid');
+      if (saveTableBtn) {
+        saveTableBtn.onclick = () => {
+          const tNum = normalizeTableCode(state.tableNumber);
+          const existingOcc = getActiveOccupiedTable(tNum);
+          const cName = String(state.customerName || '').trim() || (existingOcc ? 'Kawan Gabung' : `Pelanggan Meja ${tNum}`);
+          saveOrderToTableTab(tNum, cName, state.cart, false, 'Cash', true);
+          state.cart = [];
+          state.customerName = '';
+          state.joinExistingTable = false;
+          state.posStep = 'Makanan';
+          showToast(existingOcc
+            ? `Pesanan tambahan digabungkan ke Meja ${tNum}!`
+            : `Pesanan Meja ${tNum} disimpan ke Status Meja (Belum Lunas)`);
+          renderApp();
+        };
+      }
+    }
+
+    function saveOrderToTableTab(tableNum, customerName, items, isAlreadyPaid, paymentMethod, mergeIfExists = true) {
+      const tableOrders = getStorage(DB_KEYS.TABLE_ORDERS, []);
+      const now = new Date();
+      const dtInfo = formatDateTimePro(now);
+      const existingIdx = tableOrders.findIndex(o => o.tableNumber === tableNum && !o.archived);
+
+      const mappedItems = items.map((it, idx) => ({
+        lineId: 'li_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+        id: it.id,
+        name: it.name,
+        price: Number(it.price),
+        qty: Number(it.qty),
+        paidQty: isAlreadyPaid ? Number(it.qty) : 0,
+        note: it.note ? `${it.note}${customerName ? ` • ${customerName}` : ''}` : (customerName || ''),
+        orderedAt: dtInfo.timeStr,
+        paidHistory: isAlreadyPaid ? [{ qty: Number(it.qty), paidAt: dtInfo.timeStr, method: paymentMethod }] : []
+      }));
+
+      if (existingIdx !== -1 && mergeIfExists) {
+        tableOrders[existingIdx].items.push(...mappedItems);
+        if (customerName && !tableOrders[existingIdx].customerName.toLowerCase().includes(customerName.toLowerCase())) {
+          tableOrders[existingIdx].customerName += ` + ${customerName}`;
+        }
+        tableOrders[existingIdx].updatedAt = now.toISOString();
+        setStorage(DB_KEYS.TABLE_ORDERS, tableOrders);
+        return;
+      }
+
+      const filtered = tableOrders.filter(o => o.tableNumber !== tableNum);
+      filtered.unshift({
+        id: 'tbl_' + Date.now(),
+        tableNumber: tableNum,
+        customerName: customerName || `Meja ${tableNum}`,
+        createdAt: now.toISOString(),
+        dayName: dtInfo.dayName,
+        dateStr: dtInfo.dateStr,
+        timeStr: dtInfo.timeStr,
+        items: mappedItems,
+        archived: false
+      });
+      setStorage(DB_KEYS.TABLE_ORDERS, filtered);
+    }
+
+    function getTableBillingSummary(tableOrder) {
+      if (!tableOrder || !Array.isArray(tableOrder.items) || tableOrder.items.length === 0) {
+        return { status: 'kosong', label: 'Kosong', totalBill: 0, paidBill: 0, unpaidBill: 0, totalQty: 0, paidQty: 0, unpaidQty: 0 };
+      }
+      let totalBill = 0;
+      let paidBill = 0;
+      let totalQty = 0;
+      let paidQty = 0;
+
+      tableOrder.items.forEach(it => {
+        const q = Number(it.qty || 0);
+        const pq = Math.min(q, Number(it.paidQty || 0));
+        const p = Number(it.price || 0);
+        totalQty += q;
+        paidQty += pq;
+        totalBill += q * p;
+        paidBill += pq * p;
+      });
+
+      const unpaidBill = Math.max(0, totalBill - paidBill);
+      const unpaidQty = Math.max(0, totalQty - paidQty);
+
+      let status = 'belum';
+      let label = 'Belum Lunas';
+      if (paidQty > 0 && unpaidQty === 0) {
+        status = 'lunas';
+        label = 'Lunas';
+      } else if (paidQty > 0 && unpaidQty > 0) {
+        status = 'separuh';
+        label = 'Separuh Lunas';
+      }
+
+      return { status, label, totalBill, paidBill, unpaidBill, totalQty, paidQty, unpaidQty };
+    }
+
+    function formatDigitsWithDots(num) {
+      const n = Math.max(0, Math.floor(Number(num || 0)));
+      if (n === 0) return '';
+      return n.toLocaleString('id-ID');
+    }
+
+    function describeCurrencyScale(amount) {
+      const n = Math.max(0, Math.floor(Number(amount || 0)));
+      if (n === 0) return { tag: 'Nol Rupiah', text: 'Masukkan nominal uang diterima' };
+      if (n < 1000) return { tag: 'Ratusan', text: `${n.toLocaleString('id-ID')} Rupiah (Ratusan)` };
+      if (n < 10000) return { tag: 'Ribuan', text: `${n.toLocaleString('id-ID')} Rupiah (Satuan Ribuan)` };
+      if (n < 100000) return { tag: 'Puluhan Ribu', text: `${n.toLocaleString('id-ID')} Rupiah (Puluhan Ribu)` };
+      if (n < 1000000) return { tag: 'Ratusan Ribu', text: `${n.toLocaleString('id-ID')} Rupiah (Ratusan Ribu)` };
+      if (n < 1000000000) {
+        const juta = (n / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+        return { tag: 'Jutaan', text: `${n.toLocaleString('id-ID')} Rupiah (${juta} Juta)` };
+      }
+      return { tag: 'Miliaran', text: `${n.toLocaleString('id-ID')} Rupiah` };
     }
 
     function renderPaymentStep() {
@@ -1816,13 +2410,17 @@
 
       const change = state.cashReceived - totalPrice;
       const isSufficient = state.paymentMethod !== 'Cash' || state.cashReceived >= totalPrice;
+      const scaleInfo = describeCurrencyScale(state.cashReceived);
+      const orderRefBadge = state.orderType === 'Makan di Tempat'
+        ? `Meja ${escapeHtml(state.tableNumber)}${state.customerName ? ` • ${escapeHtml(state.customerName)}` : ''}`
+        : `Antrean ${escapeHtml(state.queueNumber)}${state.customerName ? ` • ${escapeHtml(state.customerName)}` : ''}`;
 
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
               <h2 class="section-title">Pembayaran</h2>
-              <p class="section-subtitle">Pesanan: ${escapeHtml(state.orderType)}</p>
+              <p class="section-subtitle">${escapeHtml(state.orderType)} (${orderRefBadge})</p>
             </div>
             <button type="button" class="btn-secondary" id="btn-back-ordertype">${ICONS.arrowLeft} Kembali</button>
           </div>
@@ -1851,8 +2449,15 @@
 
             ${state.paymentMethod === 'Cash' ? `
               <div>
-                <label class="form-label" for="cash-received-input">Nominal Uang Diterima (Rp)</label>
-                <input type="number" id="cash-received-input" class="cash-input-large" inputmode="numeric" value="${state.cashReceived || ''}" placeholder="0">
+                <label class="form-label" for="cash-received-input">Nominal Uang Diterima</label>
+                <div class="cash-input-wrap">
+                  <span class="cash-prefix">Rp</span>
+                  <input type="text" id="cash-received-input" class="cash-input-large" inputmode="numeric" value="${formatDigitsWithDots(state.cashReceived)}" placeholder="0">
+                </div>
+                <div class="cash-magnitude-bar" id="cash-magnitude-bar">
+                  <span id="cash-scale-text">${escapeHtml(scaleInfo.text)}</span>
+                  <span class="magnitude-pill" id="cash-scale-tag">${escapeHtml(scaleInfo.tag)}</span>
+                </div>
                 <div class="quick-cash-grid">
                   <button type="button" class="quick-cash-btn" data-cash="${totalPrice}">Uang Pas</button>
                   <button type="button" class="quick-cash-btn" data-cash="10000">Rp 10.000</button>
@@ -1897,7 +2502,14 @@
       const cashInput = document.getElementById('cash-received-input');
       if (cashInput) {
         cashInput.oninput = () => {
-          state.cashReceived = Math.max(0, Number(cashInput.value || 0));
+          const digitsOnly = cashInput.value.replace(/\D/g, '');
+          state.cashReceived = digitsOnly ? Number(digitsOnly) : 0;
+          cashInput.value = formatDigitsWithDots(state.cashReceived);
+
+          const sc = describeCurrencyScale(state.cashReceived);
+          document.getElementById('cash-scale-text').textContent = sc.text;
+          document.getElementById('cash-scale-tag').textContent = sc.tag;
+
           const diff = state.cashReceived - totalPrice;
           const ok = state.cashReceived >= totalPrice;
           const box = document.getElementById('change-indicator');
@@ -1933,6 +2545,21 @@
       const dtInfo = formatDateTimePro(now);
       const receiptNo = `KJ-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${counter}`;
 
+      let orderDetailLabel = '';
+      if (state.orderType === 'Makan di Tempat') {
+        const tNum = normalizeTableCode(state.tableNumber);
+        const existingOcc = getActiveOccupiedTable(tNum);
+        const cName = String(state.customerName || '').trim() || (existingOcc ? 'Kawan Gabung' : `Meja ${tNum}`);
+        orderDetailLabel = `Meja ${tNum}${cName ? ` (${cName})` : ''}`;
+        saveOrderToTableTab(tNum, cName, state.cart, true, state.paymentMethod, Boolean(existingOcc));
+      } else {
+        const qCode = String(state.queueNumber || getNextQueuePreview()).trim();
+        const cName = String(state.customerName || '').trim();
+        orderDetailLabel = `Antrean ${qCode}${cName ? ` (${cName})` : ''}`;
+        const nextQ = Number(getStorage(DB_KEYS.QUEUE_COUNTER, 1)) + 1;
+        setStorage(DB_KEYS.QUEUE_COUNTER, nextQ);
+      }
+
       const tx = {
         id: 'tx_' + Date.now(),
         receiptNo,
@@ -1942,6 +2569,10 @@
         timeStr: dtInfo.timeStr,
         fullDateTime: dtInfo.fullStr,
         orderType: state.orderType,
+        orderDetail: orderDetailLabel,
+        tableNumber: state.orderType === 'Makan di Tempat' ? normalizeTableCode(state.tableNumber) : '',
+        queueNumber: state.orderType === 'Dibungkus' ? state.queueNumber : '',
+        customerName: String(state.customerName || '').trim(),
         items: JSON.parse(JSON.stringify(state.cart)),
         total: totalPrice,
         paymentMethod: state.paymentMethod,
@@ -1957,6 +2588,8 @@
       state.lastTransaction = tx;
       state.cart = [];
       state.cashReceived = 0;
+      state.customerName = '';
+      state.joinExistingTable = false;
       state.posStep = 'Receipt';
       showToast('Transaksi berhasil disimpan!');
       renderApp();
@@ -1986,6 +2619,7 @@
           <div style="font-size:9px;">No: <span class="thermal-bold">${escapeHtml(tx.receiptNo)}</span></div>
           <div style="font-size:9px;">${escapeHtml(dt.dayName ? `${dt.dayName}, ${dt.dateStr} ${dt.timeStr}` : `${tx.dateStr} ${tx.timeStr}`)}</div>
           <div style="font-size:9px;" class="thermal-bold">${escapeHtml(tx.orderType)} • ${escapeHtml(tx.paymentMethod)}</div>
+          ${tx.orderDetail ? `<div style="font-size:9px;" class="thermal-bold">${escapeHtml(tx.orderDetail)}</div>` : ''}
           <div class="thermal-divider"></div>
           ${itemsHtml}
           <div class="thermal-divider"></div>
@@ -2021,6 +2655,7 @@
         lines.push('------------------------');
         lines.push(`${tx.receiptNo} | ${tx.timeStr}`);
         lines.push(`${tx.orderType} - ${tx.paymentMethod}`);
+        if (tx.orderDetail) lines.push(tx.orderDetail);
         lines.push('------------------------');
         tx.items.forEach(it => {
           lines.push(`${it.name}`);
@@ -2087,6 +2722,553 @@
         state.paymentMethod = 'Cash';
         renderApp();
       };
+    }
+
+    function renderTablesView() {
+      const viewport = document.getElementById('main-viewport');
+      const totalTables = Number(getStorage(DB_KEYS.TOTAL_TABLES, 24));
+      const tableOrders = getStorage(DB_KEYS.TABLE_ORDERS, []);
+
+      const seatNumbers = [];
+      for (let i = 1; i <= totalTables; i++) {
+        seatNumbers.push(String(i).padStart(2, '0'));
+      }
+      tableOrders.forEach(o => {
+        if (o.tableNumber && !seatNumbers.includes(o.tableNumber)) {
+          seatNumbers.push(o.tableNumber);
+        }
+      });
+
+      const seatsHtml = seatNumbers.map(tNum => {
+        const order = tableOrders.find(o => o.tableNumber === tNum);
+        const summary = getTableBillingSummary(order);
+        return `
+          <div class="seat-box status-${summary.status}" data-seat-table="${escapeHtml(tNum)}">
+            <div class="seat-number">Meja ${escapeHtml(tNum)}</div>
+            <div class="seat-center-cta">Lihat Detail</div>
+            <div class="seat-status-tag">${summary.status === 'kosong' ? 'Kosong' : summary.label}</div>
+          </div>
+        `;
+      }).join('');
+
+      viewport.innerHTML = `
+        <div class="flow-container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Status Meja & Tagihan (Dine In)</h2>
+              <p class="section-subtitle">Pantau status lunas, bayar patungan/pribadi per item, & cetak struk</p>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-add-table-slot">${ICONS.plus} Tambah Meja</button>
+          </div>
+
+          <div class="cinema-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#10b981;"></span><span>Hijau: Lunas</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span><span>Oranye: Separuh Lunas</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#e11d48;"></span><span>Merah: Belum Lunas</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span><span>Kosong</span></div>
+          </div>
+
+          <div class="cinema-grid">${seatsHtml}</div>
+        </div>
+      `;
+
+      document.getElementById('btn-add-table-slot').onclick = () => {
+        const nextCount = totalTables + 4;
+        setStorage(DB_KEYS.TOTAL_TABLES, nextCount);
+        showToast(`Jumlah kursi meja ditambah menjadi ${nextCount}`);
+        renderTablesView();
+      };
+
+      viewport.querySelectorAll('[data-seat-table]').forEach(box => {
+        box.onclick = () => openTableDetailModal(box.dataset.seatTable);
+      });
+    }
+
+    function openTableDetailModal(tableNum) {
+      const tableOrders = getStorage(DB_KEYS.TABLE_ORDERS, []);
+      const order = tableOrders.find(o => o.tableNumber === tableNum);
+
+      if (!order || !order.items || order.items.length === 0) {
+        openModal(`
+          <div style="text-align:center;">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Meja ${escapeHtml(tableNum)} — Kosong</h3>
+            <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:18px;">Belum ada pesanan aktif di meja ini. Mulai pesanan baru untuk Meja ${escapeHtml(tableNum)}?</p>
+            <div style="display:flex;gap:10px;">
+              <button type="button" class="btn-secondary" id="td-empty-close" style="flex:1;">Tutup</button>
+              <button type="button" class="btn-primary" id="td-empty-order" style="flex:1;">Buat Pesanan</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('td-empty-close').onclick = closeModal;
+        document.getElementById('td-empty-order').onclick = () => {
+          closeModal();
+          state.orderType = 'Makan di Tempat';
+          state.tableNumber = tableNum;
+          state.joinExistingTable = false;
+          state.activeView = 'pos';
+          state.posStep = 'Makanan';
+          renderApp();
+        };
+        return;
+      }
+
+      const selectedPayMap = {};
+      order.items.forEach(it => {
+        selectedPayMap[it.lineId] = 0;
+      });
+      let splitPayMethod = 'Cash';
+
+      const renderTableModal = () => {
+        const latestOrders = getStorage(DB_KEYS.TABLE_ORDERS, []);
+        const currentOrder = latestOrders.find(o => o.tableNumber === tableNum);
+        if (!currentOrder) {
+          closeModal();
+          renderTablesView();
+          return;
+        }
+        const sumNow = getTableBillingSummary(currentOrder);
+        let selectedPayTotal = 0;
+        currentOrder.items.forEach(it => {
+          selectedPayTotal += (selectedPayMap[it.lineId] || 0) * Number(it.price);
+        });
+
+        const statusBadgeBg = sumNow.status === 'lunas' ? '#d1fae5' : (sumNow.status === 'separuh' ? '#fef3c7' : '#ffe4e6');
+        const statusBadgeCol = sumNow.status === 'lunas' ? '#065f46' : (sumNow.status === 'separuh' ? '#92400e' : '#9f1239');
+
+        const itemsHtml = currentOrder.items.map(it => {
+          const totalQ = Number(it.qty);
+          const paidQ = Math.min(totalQ, Number(it.paidQty || 0));
+          const remQ = Math.max(0, totalQ - paidQ);
+          const pickQ = selectedPayMap[it.lineId] || 0;
+
+          return `
+            <div style="padding:10px;border-radius:12px;border:1px solid var(--border-color);background:${remQ === 0 ? '#ecfdf5' : 'var(--bg-elevated)'};margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:800;font-size:0.86rem;">${escapeHtml(it.name)}</div>
+                  <div style="font-size:0.74rem;color:var(--text-secondary);">
+                    Jam ${escapeHtml(it.orderedAt || currentOrder.timeStr)} • ${formatRupiah(it.price)} × ${totalQ}${it.note ? ` (${escapeHtml(it.note)})` : ''}
+                  </div>
+                  <div style="font-size:0.74rem;font-weight:700;margin-top:3px;color:${remQ === 0 ? '#059669' : '#e11d48'};">
+                    Lunas: ${paidQ} | Sisa Belum Bayar: ${remQ}
+                  </div>
+                </div>
+                ${remQ > 0 ? `
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                    <span style="font-size:0.68rem;font-weight:700;color:var(--text-secondary);">Bayar Pribadi:</span>
+                    <div class="qty-controls" style="width:98px;">
+                      <button type="button" class="qty-btn minus" data-sp-dec="${it.lineId}" style="width:26px;height:26px;">−</button>
+                      <span class="qty-val" style="font-size:0.82rem;">${pickQ}</span>
+                      <button type="button" class="qty-btn plus" data-sp-inc="${it.lineId}" style="width:26px;height:26px;">+</button>
+                    </div>
+                  </div>
+                ` : `
+                  <span style="font-size:0.72rem;font-weight:800;padding:4px 8px;border-radius:8px;background:#10b981;color:#fff;">LUNAS</span>
+                `}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        openModal(`
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:1.05rem;font-weight:800;">Meja ${escapeHtml(tableNum)}</h3>
+                <div style="font-size:0.78rem;color:var(--text-secondary);">${escapeHtml(currentOrder.customerName)} • Jam ${escapeHtml(currentOrder.timeStr)}</div>
+              </div>
+              <span style="padding:5px 10px;border-radius:999px;font-size:0.74rem;font-weight:800;background:${statusBadgeBg};color:${statusBadgeCol};">
+                ${sumNow.label}
+              </span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;text-align:center;font-size:0.74rem;">
+              <div style="padding:8px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border-color);">
+                <div style="color:var(--text-secondary);">Total Meja</div>
+                <div style="font-weight:800;margin-top:2px;">${formatRupiah(sumNow.totalBill)}</div>
+              </div>
+              <div style="padding:8px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;">
+                <div>Sudah Bayar</div>
+                <div style="font-weight:800;margin-top:2px;">${formatRupiah(sumNow.paidBill)}</div>
+              </div>
+              <div style="padding:8px;border-radius:10px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;">
+                <div>Sisa Tagihan</div>
+                <div style="font-weight:800;margin-top:2px;">${formatRupiah(sumNow.unpaidBill)}</div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              ${itemsHtml}
+            </div>
+
+            ${sumNow.unpaidQty > 0 ? `
+              <div style="padding:12px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-color);margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:0.8rem;font-weight:700;">Total Bayar Terpilih</span>
+                  <span style="font-size:1rem;font-weight:800;color:var(--brand-primary);">${formatRupiah(selectedPayTotal)}</span>
+                </div>
+                <div style="display:flex;gap:6px;margin-bottom:10px;">
+                  ${['Cash', 'Transfer (TF)', 'QRIS'].map(m => `
+                    <button type="button" class="quick-cash-btn ${splitPayMethod === m ? 'active' : ''}" data-sp-method="${m}" style="flex:1;${splitPayMethod === m ? 'background:var(--brand-primary);color:#fff;border-color:var(--brand-primary);' : ''}">${m}</button>
+                  `).join('')}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button type="button" class="btn-secondary" id="btn-sp-pay-selected" ${selectedPayTotal <= 0 ? 'disabled' : ''} style="font-size:0.78rem;padding:10px;">
+                    Bayar Item Dipilih
+                  </button>
+                  <button type="button" class="btn-primary" id="btn-sp-pay-all" style="font-size:0.78rem;padding:10px;">
+                    Lunasi Semua Sisa
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn-secondary" id="btn-td-add-more" style="flex:1;">${ICONS.plus} Gabung / Tambah Menu</button>
+              <button type="button" class="btn-secondary" id="btn-td-print-receipt" style="flex:1;">${ICONS.printer} Struk Meja</button>
+              <button type="button" class="btn-secondary" id="btn-td-edit-pin" style="flex:1;">${ICONS.lock} Koreksi Status</button>
+              ${sumNow.unpaidQty === 0 ? `<button type="button" class="btn-primary" id="btn-td-clear-table" style="flex:1;">Kosongkan Meja</button>` : ''}
+              <button type="button" class="btn-secondary" id="btn-td-close" style="width:100%;">Tutup</button>
+            </div>
+          </div>
+        `);
+
+        document.querySelectorAll('[data-sp-inc]').forEach(btn => {
+          btn.onclick = () => {
+            const lid = btn.dataset.spInc;
+            const item = currentOrder.items.find(x => x.lineId === lid);
+            if (!item) return;
+            const rem = Math.max(0, Number(item.qty) - Number(item.paidQty || 0));
+            if ((selectedPayMap[lid] || 0) < rem) {
+              selectedPayMap[lid] = (selectedPayMap[lid] || 0) + 1;
+              renderTableModal();
+            }
+          };
+        });
+
+        document.querySelectorAll('[data-sp-dec]').forEach(btn => {
+          btn.onclick = () => {
+            const lid = btn.dataset.spDec;
+            if ((selectedPayMap[lid] || 0) > 0) {
+              selectedPayMap[lid] -= 1;
+              renderTableModal();
+            }
+          };
+        });
+
+        document.querySelectorAll('[data-sp-method]').forEach(btn => {
+          btn.onclick = () => {
+            splitPayMethod = btn.dataset.spMethod;
+            renderTableModal();
+          };
+        });
+
+        document.getElementById('btn-td-add-more').onclick = () => {
+          closeModal();
+          state.orderType = 'Makan di Tempat';
+          state.tableNumber = tableNum;
+          state.joinExistingTable = true;
+          state.activeView = 'pos';
+          state.posStep = 'Makanan';
+          renderApp();
+        };
+
+        const paySelBtn = document.getElementById('btn-sp-pay-selected');
+        if (paySelBtn) {
+          paySelBtn.onclick = () => {
+            const paidItems = [];
+            currentOrder.items.forEach(it => {
+              const payCount = selectedPayMap[it.lineId] || 0;
+              if (payCount > 0) {
+                it.paidQty = Number(it.paidQty || 0) + payCount;
+                paidItems.push({ id: it.id, name: it.name, price: it.price, qty: payCount, note: it.note || '' });
+                selectedPayMap[it.lineId] = 0;
+              }
+            });
+            if (paidItems.length === 0) return;
+            setStorage(DB_KEYS.TABLE_ORDERS, latestOrders);
+            const tx = recordSplitTableTransaction(currentOrder, paidItems, splitPayMethod);
+            showToast(`Pembayaran pribadi Meja ${tableNum} lunas!`);
+            renderTablesView();
+            showTableReceiptModal(tx, () => openTableDetailModal(tableNum));
+          };
+        }
+
+        const payAllBtn = document.getElementById('btn-sp-pay-all');
+        if (payAllBtn) {
+          payAllBtn.onclick = () => {
+            const paidItems = [];
+            currentOrder.items.forEach(it => {
+              const rem = Math.max(0, Number(it.qty) - Number(it.paidQty || 0));
+              if (rem > 0) {
+                it.paidQty = Number(it.qty);
+                paidItems.push({ id: it.id, name: it.name, price: it.price, qty: rem, note: it.note || '' });
+                selectedPayMap[it.lineId] = 0;
+              }
+            });
+            if (paidItems.length === 0) return;
+            setStorage(DB_KEYS.TABLE_ORDERS, latestOrders);
+            const tx = recordSplitTableTransaction(currentOrder, paidItems, splitPayMethod);
+            showToast(`Seluruh sisa tagihan Meja ${tableNum} dilunasi!`);
+            renderTablesView();
+            showTableReceiptModal(tx, () => openTableDetailModal(tableNum));
+          };
+        }
+
+        document.getElementById('btn-td-print-receipt').onclick = () => {
+          const dtInfo = formatDateTimePro(currentOrder.createdAt);
+          const fullTx = {
+            receiptNo: `MEJA-${tableNum}-${dtInfo.timeStr.replace(':', '')}`,
+            dayName: dtInfo.dayName,
+            dateStr: dtInfo.dateStr,
+            timeStr: dtInfo.timeStr,
+            fullDateTime: dtInfo.fullStr,
+            orderType: 'Makan di Tempat',
+            orderDetail: `Meja ${tableNum} (${currentOrder.customerName}) - ${sumNow.label}`,
+            items: currentOrder.items.map(it => ({ name: it.name, qty: it.qty, price: it.price, note: `Lunas ${it.paidQty || 0}/${it.qty}` })),
+            total: sumNow.totalBill,
+            paymentMethod: sumNow.label,
+            paidAmount: sumNow.paidBill,
+            changeAmount: 0
+          };
+          showTableReceiptModal(fullTx, () => openTableDetailModal(tableNum));
+        };
+
+        document.getElementById('btn-td-edit-pin').onclick = () => {
+          promptCashierPin4ForTableEdit(tableNum);
+        };
+
+        const clearBtn = document.getElementById('btn-td-clear-table');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            const filtered = latestOrders.filter(o => o.tableNumber !== tableNum);
+            setStorage(DB_KEYS.TABLE_ORDERS, filtered);
+            closeModal();
+            showToast(`Meja ${tableNum} telah dikosongkan dan siap untuk tamu berikutnya`);
+            renderTablesView();
+          };
+        }
+
+        document.getElementById('btn-td-close').onclick = closeModal;
+      };
+
+      renderTableModal();
+    }
+
+    function recordSplitTableTransaction(tableOrder, paidItems, method) {
+      const counter = Number(getStorage(DB_KEYS.RECEIPT_COUNTER, 1001));
+      const now = new Date();
+      const dtInfo = formatDateTimePro(now);
+      const receiptNo = `KJ-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${counter}`;
+      const total = paidItems.reduce((s, it) => s + (Number(it.price) * Number(it.qty)), 0);
+
+      const tx = {
+        id: 'tx_' + Date.now(),
+        receiptNo,
+        timestamp: now.toISOString(),
+        dayName: dtInfo.dayName,
+        dateStr: dtInfo.dateStr,
+        timeStr: dtInfo.timeStr,
+        fullDateTime: dtInfo.fullStr,
+        orderType: 'Makan di Tempat',
+        orderDetail: `Meja ${tableOrder.tableNumber} (${tableOrder.customerName})`,
+        tableNumber: tableOrder.tableNumber,
+        customerName: tableOrder.customerName,
+        items: paidItems,
+        total,
+        paymentMethod: method,
+        paidAmount: total,
+        changeAmount: 0
+      };
+
+      const allTx = getStorage(DB_KEYS.TRANSACTIONS, []);
+      allTx.unshift(tx);
+      setStorage(DB_KEYS.TRANSACTIONS, allTx);
+      setStorage(DB_KEYS.RECEIPT_COUNTER, counter + 1);
+      return tx;
+    }
+
+    function showTableReceiptModal(tx, onBack) {
+      openModal(`
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          ${buildThermalReceiptHTML(tx)}
+          <div style="display:flex;gap:10px;width:100%;margin-top:16px;">
+            <button type="button" class="btn-primary" id="tbl-rc-print" style="flex:1;">${ICONS.printer} Cetak Struk</button>
+            <button type="button" class="btn-secondary" id="tbl-rc-back" style="flex:1;">Kembali</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('tbl-rc-print').onclick = () => executeThermalPrint(tx);
+      document.getElementById('tbl-rc-back').onclick = () => {
+        if (typeof onBack === 'function') onBack();
+        else closeModal();
+      };
+    }
+
+    function promptCashierPin4ForTableEdit(tableNum) {
+      openModal(`
+        <div style="text-align:center;">
+          <div style="width:48px;height:48px;border-radius:14px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+            ${ICONS.lock}
+          </div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Verifikasi PIN Kasir</h3>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:16px;">Masukkan 4 Digit PIN Kasir untuk mengoreksi status pembayaran atau item Meja ${escapeHtml(tableNum)}.</p>
+          <input type="password" id="verify-table-pin4-input" maxlength="4" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.4rem;letter-spacing:0.4em;font-weight:800;" placeholder="••••" autocomplete="off">
+          <div style="display:flex;gap:10px;margin-top:18px;">
+            <button type="button" class="btn-secondary" id="btn-cancel-tbl-pin" style="flex:1;">Batal</button>
+            <button type="button" class="btn-primary" id="btn-submit-tbl-pin" style="flex:1;">Verifikasi</button>
+          </div>
+        </div>
+      `);
+
+      const inp = document.getElementById('verify-table-pin4-input');
+      inp.focus();
+
+      const verifyFn = async () => {
+        const val = inp.value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          showToast('PIN Kasir harus 4 digit angka', 'error');
+          return;
+        }
+        const salt = getStorage(DB_KEYS.PIN_SALT, '');
+        const enteredHash = await hashPinSecure(val, salt);
+        const savedHash = getStorage(DB_KEYS.PIN_HASH, '');
+        if (enteredHash === savedHash) {
+          showToast('PIN Kasir terverifikasi');
+          openTableCorrectionModal(tableNum);
+        } else {
+          inp.value = '';
+          inp.focus();
+          showToast('PIN Kasir salah!', 'error');
+        }
+      };
+
+      document.getElementById('btn-cancel-tbl-pin').onclick = () => openTableDetailModal(tableNum);
+      document.getElementById('btn-submit-tbl-pin').onclick = verifyFn;
+      inp.onkeydown = (e) => {
+        if (e.key === 'Enter') verifyFn();
+      };
+    }
+
+    function openTableCorrectionModal(tableNum) {
+      const tableOrders = getStorage(DB_KEYS.TABLE_ORDERS, []);
+      const order = tableOrders.find(o => o.tableNumber === tableNum);
+      if (!order) {
+        closeModal();
+        return;
+      }
+
+      const draft = JSON.parse(JSON.stringify(order));
+
+      const renderCorrection = () => {
+        const rowsHtml = draft.items.map((it, idx) => `
+          <div style="padding:10px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-elevated);margin-bottom:8px;">
+            <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">${escapeHtml(it.name)} (${formatRupiah(it.price)})</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
+              <div>
+                <div style="font-size:0.7rem;color:var(--text-secondary);font-weight:700;margin-bottom:3px;">Jumlah Pesan</div>
+                <div class="qty-controls">
+                  <button type="button" class="qty-btn minus" data-cor-qdec="${idx}" style="width:26px;height:26px;">−</button>
+                  <span class="qty-val" style="font-size:0.82rem;">${it.qty}</span>
+                  <button type="button" class="qty-btn plus" data-cor-qinc="${idx}" style="width:26px;height:26px;">+</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:0.7rem;color:var(--text-secondary);font-weight:700;margin-bottom:3px;">Jumlah Sudah Lunas</div>
+                <div class="qty-controls">
+                  <button type="button" class="qty-btn minus" data-cor-pdec="${idx}" style="width:26px;height:26px;">−</button>
+                  <span class="qty-val" style="font-size:0.82rem;">${it.paidQty || 0}</span>
+                  <button type="button" class="qty-btn plus" data-cor-pinc="${idx}" style="width:26px;height:26px;">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        openModal(`
+          <div>
+            <h3 style="font-size:1rem;font-weight:800;margin-bottom:4px;">Koreksi Status Meja ${escapeHtml(tableNum)}</h3>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">Sesuaikan jumlah item atau koreksi jumlah yang sudah dibayar jika terjadi kesalahan input.</p>
+            <div class="form-group">
+              <label class="form-label">Nama Pemesan</label>
+              <input type="text" id="cor-cust-name" class="form-control" value="${escapeHtml(draft.customerName)}">
+            </div>
+            <div>${rowsHtml}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn-secondary" id="cor-cancel" style="flex:1;">Batal</button>
+                <button type="button" class="btn-primary" id="cor-save" style="flex:2;">Simpan Koreksi</button>
+              </div>
+              <button type="button" class="btn-danger" id="cor-delete-order" style="width:100%;">Hapus / Kosongkan Meja Ini</button>
+            </div>
+          </div>
+        `);
+
+        document.querySelectorAll('[data-cor-qinc]').forEach(b => {
+          b.onclick = () => {
+            const i = Number(b.dataset.corQinc);
+            draft.items[i].qty += 1;
+            renderCorrection();
+          };
+        });
+        document.querySelectorAll('[data-cor-qdec]').forEach(b => {
+          b.onclick = () => {
+            const i = Number(b.dataset.corQdec);
+            if (draft.items[i].qty > 1) {
+              draft.items[i].qty -= 1;
+              if ((draft.items[i].paidQty || 0) > draft.items[i].qty) {
+                draft.items[i].paidQty = draft.items[i].qty;
+              }
+            } else {
+              draft.items.splice(i, 1);
+            }
+            renderCorrection();
+          };
+        });
+        document.querySelectorAll('[data-cor-pinc]').forEach(b => {
+          b.onclick = () => {
+            const i = Number(b.dataset.corPinc);
+            if ((draft.items[i].paidQty || 0) < draft.items[i].qty) {
+              draft.items[i].paidQty = (draft.items[i].paidQty || 0) + 1;
+              renderCorrection();
+            }
+          };
+        });
+        document.querySelectorAll('[data-cor-pdec]').forEach(b => {
+          b.onclick = () => {
+            const i = Number(b.dataset.corPdec);
+            if ((draft.items[i].paidQty || 0) > 0) {
+              draft.items[i].paidQty -= 1;
+              renderCorrection();
+            }
+          };
+        });
+
+        document.getElementById('cor-cancel').onclick = () => openTableDetailModal(tableNum);
+        document.getElementById('cor-save').onclick = () => {
+          draft.customerName = document.getElementById('cor-cust-name').value.trim() || `Meja ${tableNum}`;
+          const latest = getStorage(DB_KEYS.TABLE_ORDERS, []);
+          const idx = latest.findIndex(o => o.tableNumber === tableNum);
+          if (draft.items.length === 0) {
+            setStorage(DB_KEYS.TABLE_ORDERS, latest.filter(o => o.tableNumber !== tableNum));
+          } else if (idx !== -1) {
+            latest[idx] = draft;
+            setStorage(DB_KEYS.TABLE_ORDERS, latest);
+          }
+          showToast(`Koreksi Meja ${tableNum} disimpan`);
+          renderTablesView();
+          openTableDetailModal(tableNum);
+        };
+        document.getElementById('cor-delete-order').onclick = () => {
+          const latest = getStorage(DB_KEYS.TABLE_ORDERS, []).filter(o => o.tableNumber !== tableNum);
+          setStorage(DB_KEYS.TABLE_ORDERS, latest);
+          closeModal();
+          showToast(`Data Meja ${tableNum} dihapus`);
+          renderTablesView();
+        };
+      };
+
+      renderCorrection();
     }
 
     function renderPrinterView() {
@@ -2169,6 +3351,7 @@
           timeStr: dtInfo.timeStr,
           fullDateTime: dtInfo.fullStr,
           orderType: 'Tes Cetak',
+          orderDetail: 'Meja 01',
           paymentMethod: 'Cash',
           total: 22000,
           paidAmount: 50000,
@@ -2255,6 +3438,16 @@
         </div>
       `;
 
+      viewport.querySelectorAll('.admin-menu-thumb').forEach(imgEl => {
+        imgEl.onerror = () => {
+          const fb = imgEl.dataset.fallback;
+          if (fb && imgEl.src !== fb) {
+            imgEl.onerror = null;
+            imgEl.src = fb;
+          }
+        };
+      });
+
       viewport.querySelectorAll('[data-edit-id]').forEach(btn => {
         btn.onclick = () => {
           const item = menus.find(m => m.id === btn.dataset.editId);
@@ -2326,7 +3519,7 @@
           </div>
         </div>
         <div style="margin-bottom:14px;text-align:center;">
-          <img id="mf-preview" src="${escapeHtml(currentImageData || getMenuPlaceholderSvg(data.name || 'Preview'))}" alt="Preview" style="width:140px;height:105px;object-fit:cover;border-radius:12px;border:1px solid var(--border-color);background:#f1f5f9;" onerror="this.src='${getMenuPlaceholderSvg('Preview')}';">
+          <img id="mf-preview" src="${escapeHtml(currentImageData || getMenuPlaceholderSvg(data.name || 'Preview'))}" alt="Preview" style="width:140px;height:105px;object-fit:cover;border-radius:12px;border:1px solid var(--border-color);background:#f1f5f9;">
         </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;">
           <button type="button" class="btn-secondary" id="mf-cancel">Batal</button>
@@ -2476,6 +3669,78 @@
       };
     }
 
+    function buildProfitChartSvg(allTx) {
+      const daysData = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        const shortLabel = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+        let omzet = 0;
+        let txCount = 0;
+        allTx.forEach(tx => {
+          const dStr = tx.dateStr || formatDateTimePro(tx.timestamp).dateStr;
+          if (dStr === key) {
+            omzet += Number(tx.total || 0);
+            txCount += 1;
+          }
+        });
+        daysData.push({ label: shortLabel, omzet, txCount });
+      }
+
+      const maxVal = Math.max(100000, ...daysData.map(d => d.omzet));
+      const width = 560;
+      const height = 190;
+      const padL = 16;
+      const padR = 16;
+      const padT = 26;
+      const padB = 34;
+      const chartW = width - padL - padR;
+      const chartH = height - padT - padB;
+      const slotW = chartW / daysData.length;
+      const barW = Math.min(36, slotW * 0.52);
+
+      const gridLines = [0, 0.5, 1].map(ratio => {
+        const y = padT + chartH - (ratio * chartH);
+        return `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>`;
+      }).join('');
+
+      const bars = daysData.map((d, idx) => {
+        const barH = Math.max(4, (d.omzet / maxVal) * chartH);
+        const cx = padL + slotW * idx + slotW / 2;
+        const x = cx - barW / 2;
+        const y = padT + chartH - barH;
+        const isToday = idx === daysData.length - 1;
+        const shortVal = d.omzet >= 1000000
+          ? (d.omzet / 1000000).toFixed(1) + 'jt'
+          : (d.omzet >= 1000 ? Math.round(d.omzet / 1000) + 'rb' : d.omzet);
+
+        return `
+          <g>
+            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="7" fill="${isToday ? '#059669' : '#10b981'}" opacity="${isToday ? '1' : '0.78'}"/>
+            <text x="${cx}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${shortVal}</text>
+            <text x="${cx}" y="${height - 12}" text-anchor="middle" font-size="10" font-weight="${isToday ? '800' : '600'}" fill="${isToday ? '#059669' : '#64748b'}">${d.label}</text>
+          </g>
+        `;
+      }).join('');
+
+      const points = daysData.map((d, idx) => {
+        const cx = padL + slotW * idx + slotW / 2;
+        const barH = Math.max(4, (d.omzet / maxVal) * chartH);
+        const y = padT + chartH - barH;
+        return `${cx},${y}`;
+      }).join(' ');
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" style="width:100%;min-width:340px;height:auto;display:block;">
+          ${gridLines}
+          ${bars}
+          <polyline fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${points}" opacity="0.55"/>
+        </svg>
+      `;
+    }
+
     function renderHistoryView() {
       const viewport = document.getElementById('main-viewport');
       const allTx = getStorage(DB_KEYS.TRANSACTIONS, []);
@@ -2486,11 +3751,14 @@
 
       let todayOmzet = 0;
       let monthOmzet = 0;
+      let totalAllOmzet = 0;
 
       allTx.forEach(tx => {
+        const val = Number(tx.total || 0);
+        totalAllOmzet += val;
         const dStr = tx.dateStr || formatDateTimePro(tx.timestamp).dateStr;
-        if (dStr === todayKey) todayOmzet += Number(tx.total || 0);
-        if (dStr && dStr.endsWith(monthKey)) monthOmzet += Number(tx.total || 0);
+        if (dStr === todayKey) todayOmzet += val;
+        if (dStr && dStr.endsWith(monthKey)) monthOmzet += val;
       });
 
       const rowsHtml = allTx.length === 0
@@ -2502,7 +3770,7 @@
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
                   <span style="font-weight:800;font-size:0.88rem;">${escapeHtml(tx.receiptNo)}</span>
-                  <span style="font-weight:700;font-size:0.72rem;padding:2px 8px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-color);color:var(--text-secondary);">${escapeHtml(tx.orderType)}</span>
+                  <span style="font-weight:700;font-size:0.72rem;padding:2px 8px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-color);color:var(--text-secondary);">${escapeHtml(tx.orderType)}${tx.orderDetail ? ` • ${escapeHtml(tx.orderDetail)}` : ''}</span>
                   <span style="font-weight:700;font-size:0.72rem;padding:2px 8px;border-radius:999px;background:var(--brand-primary-soft);color:#065f46;">${escapeHtml(tx.paymentMethod)}</span>
                 </div>
                 <div style="font-size:0.76rem;color:var(--text-secondary);margin-top:4px;font-weight:600;">${escapeHtml(dtDisplay)}</div>
@@ -2521,7 +3789,7 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Riwayat & Laporan Omzet</h2>
-              <p class="section-subtitle">Rekap penjualan offline & ekspor laporan CSV</p>
+              <p class="section-subtitle">Rekap penjualan, grafik keuntungan 7 hari terakhir, & ekspor CSV</p>
             </div>
             <button type="button" class="btn-secondary" id="btn-export-csv">${ICONS.download} CSV</button>
           </div>
@@ -2534,6 +3802,20 @@
             <div class="stat-card">
               <div class="stat-label">Omzet Bulan Ini</div>
               <div class="stat-val">${formatRupiah(monthOmzet)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Akumulasi Total</div>
+              <div class="stat-val" style="color:#0f172a;">${formatRupiah(totalAllOmzet)}</div>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-weight:800;font-size:0.92rem;">Grafik Keuntungan & Omzet (7 Hari Terakhir)</span>
+              <span style="font-size:0.72rem;font-weight:700;color:var(--brand-primary);">Tren Harian</span>
+            </div>
+            <div class="profit-chart-wrap">
+              ${buildProfitChartSvg(allTx)}
             </div>
           </div>
 
@@ -2552,7 +3834,7 @@
           showToast('Tidak ada data transaksi untuk diekspor', 'error');
           return;
         }
-        const headers = ['No Struk', 'Hari', 'Tanggal', 'Jam', 'Tipe Pesanan', 'Metode Bayar', 'Total', 'Bayar', 'Kembalian', 'Detail Item'];
+        const headers = ['No Struk', 'Hari', 'Tanggal', 'Jam', 'Tipe Pesanan', 'Info Meja/Antrean', 'Metode Bayar', 'Total', 'Bayar', 'Kembalian', 'Detail Item'];
         const csvLines = [headers.join(',')];
         allTx.forEach(t => {
           const dt = t.dayName ? t : { ...t, ...formatDateTimePro(t.timestamp) };
@@ -2563,6 +3845,7 @@
             `"${dt.dateStr || ''}"`,
             `"${dt.timeStr || ''}"`,
             `"${t.orderType}"`,
+            `"${t.orderDetail || ''}"`,
             `"${t.paymentMethod}"`,
             t.total,
             t.paidAmount,
@@ -2609,6 +3892,45 @@
     }
 
     function promptAdminPin6ForTx(txId) {
+      const existingAdminHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
+      if (!existingAdminHash) {
+        openModal(`
+          <div style="text-align:center;">
+            <div style="width:48px;height:48px;border-radius:14px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+              ${ICONS.shield}
+            </div>
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Buat PIN Rahasia 6 Digit</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;">Belum ada PIN Rahasia. Buat PIN 6 digit baru untuk melindungi edit/hapus transaksi.</p>
+            <input type="password" id="setup-admin-pin6-1" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;font-weight:800;margin-bottom:10px;" placeholder="PIN 6 Digit" autocomplete="off">
+            <input type="password" id="setup-admin-pin6-2" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;font-weight:800;" placeholder="Ulangi PIN" autocomplete="off">
+            <div style="display:flex;gap:10px;margin-top:16px;">
+              <button type="button" class="btn-secondary" id="btn-cancel-setup6" style="flex:1;">Batal</button>
+              <button type="button" class="btn-primary" id="btn-save-setup6" style="flex:1;">Simpan & Lanjut</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('btn-cancel-setup6').onclick = closeModal;
+        document.getElementById('btn-save-setup6').onclick = async () => {
+          const p1 = document.getElementById('setup-admin-pin6-1').value.trim();
+          const p2 = document.getElementById('setup-admin-pin6-2').value.trim();
+          if (!/^\d{6}$/.test(p1)) {
+            showToast('PIN Rahasia harus 6 digit angka', 'error');
+            return;
+          }
+          if (p1 !== p2) {
+            showToast('Konfirmasi PIN tidak cocok', 'error');
+            return;
+          }
+          const salt = generateRandomSalt();
+          const hash = await hashPinSecure(p1, salt);
+          setStorage(DB_KEYS.ADMIN_PIN_SALT, salt);
+          setStorage(DB_KEYS.ADMIN_PIN_HASH, hash);
+          showToast('PIN Rahasia 6 digit berhasil dibuat');
+          openEditTransactionModal(txId);
+        };
+        return;
+      }
+
       openModal(`
         <div style="text-align:center;">
           <div style="width:48px;height:48px;border-radius:14px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
@@ -2633,7 +3955,8 @@
           showToast('PIN Rahasia harus 6 digit angka', 'error');
           return;
         }
-        const enteredHash = await hashPinSecure(val, 'KADEALJU_ADMIN_6');
+        const salt = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
+        const enteredHash = await hashPinSecure(val, salt);
         const savedHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
         if (enteredHash === savedHash) {
           showToast('Akses disetujui');
@@ -2860,13 +4183,14 @@
     function renderSettingsView() {
       const viewport = document.getElementById('main-viewport');
       const previewIconUrl = generateAppIconDataUrl(192);
+      const hasAdminPin = Boolean(getStorage(DB_KEYS.ADMIN_PIN_HASH, ''));
 
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
               <h2 class="section-title">Pengaturan Sistem & Keamanan</h2>
-              <p class="section-subtitle">Kelola PIN keamanan, ikon GitHub PWA, dan cadangan database</p>
+              <p class="section-subtitle">Kelola PIN terenkripsi SHA-256, ikon GitHub PWA, dan cadangan database</p>
             </div>
           </div>
 
@@ -2891,12 +4215,14 @@
           </div>
 
           <div class="card-panel">
-            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">Ubah PIN Rahasia Detail Transaksi (6 Digit)</h3>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">Digunakan untuk mengunci fitur Edit & Hapus Detail Transaksi (Default awal: 123456).</p>
-            <div class="form-group">
-              <label class="form-label">PIN Rahasia Lama (6 Digit)</label>
-              <input type="password" id="old-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
-            </div>
+            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">${hasAdminPin ? 'Ubah' : 'Buat'} PIN Rahasia Detail Transaksi (6 Digit)</h3>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">Digunakan untuk mengunci fitur Edit & Hapus Detail Transaksi (tersimpan acak & terenkripsi SHA-256).</p>
+            ${hasAdminPin ? `
+              <div class="form-group">
+                <label class="form-label">PIN Rahasia Lama (6 Digit)</label>
+                <input type="password" id="old-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
+              </div>
+            ` : ''}
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <div class="form-group">
                 <label class="form-label">PIN Rahasia Baru (6 Digit)</label>
@@ -2907,18 +4233,18 @@
                 <input type="password" id="confirm-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
               </div>
             </div>
-            <button type="button" class="btn-primary" id="btn-change-admin-pin">Simpan PIN Rahasia Baru</button>
+            <button type="button" class="btn-primary" id="btn-change-admin-pin">Simpan PIN Rahasia 6 Digit</button>
           </div>
 
           <div class="card-panel">
             <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:6px;">Generator Icon App & Favicon (GitHub PWA)</h3>
-            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Unduh ikon PNG resmi lalu unggah ke folder <code>assets/</code> di repositori GitHub Anda agar terbaca sempurna oleh <code>manifest.json</code> dan PWABuilder.</p>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Unduh ikon PNG resmi lalu unggah ke folder <code>assets/</code> di repositori GitHub Anda.</p>
             <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:12px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-color);">
               <img src="${previewIconUrl}" alt="Icon App" style="width:64px;height:64px;border-radius:16px;box-shadow:var(--shadow-sm);">
               <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.45;">
                 <strong>Target Path GitHub:</strong><br>
-                • <code>assets/icon-192.png</code> (192×192 px)<br>
-                • <code>assets/icon-512.png</code> (512×512 px)
+                • <code>assets/Favicon Kadeal JU.jpeg</code> (Aktif)<br>
+                • <code>assets/icon-192.png</code> & <code>assets/icon-512.png</code>
               </div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
@@ -2929,7 +4255,7 @@
 
           <div class="card-panel">
             <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:6px;">Backup & Restore Database Offline (.json)</h3>
-            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Simpan seluruh menu, pengaturan struk, dan riwayat transaksi ke file cadangan.</p>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Simpan seluruh menu, pengaturan struk, status meja, dan riwayat transaksi ke file cadangan.</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
               <button type="button" class="btn-secondary" id="btn-export-backup">${ICONS.download} Export Backup (.json)</button>
               <label class="btn-secondary" style="cursor:pointer;">
@@ -2955,7 +4281,8 @@
           showToast('Masukkan 4 digit PIN Kasir lama', 'error');
           return;
         }
-        const oldHash = await hashPinSecure(oldPin, 'KADEALJU_POS_4');
+        const currentSalt = getStorage(DB_KEYS.PIN_SALT, '');
+        const oldHash = await hashPinSecure(oldPin, currentSalt);
         const currentSavedHash = getStorage(DB_KEYS.PIN_HASH, '');
         if (oldHash !== currentSavedHash) {
           showToast('PIN Kasir lama tidak sesuai!', 'error');
@@ -2969,7 +4296,9 @@
           showToast('Konfirmasi PIN Kasir baru tidak cocok', 'error');
           return;
         }
-        const newHash = await hashPinSecure(p1, 'KADEALJU_POS_4');
+        const newSalt = generateRandomSalt();
+        const newHash = await hashPinSecure(p1, newSalt);
+        setStorage(DB_KEYS.PIN_SALT, newSalt);
         setStorage(DB_KEYS.PIN_HASH, newHash);
         document.getElementById('old-pin-input').value = '';
         document.getElementById('new-pin-input').value = '';
@@ -2978,18 +4307,21 @@
       };
 
       document.getElementById('btn-change-admin-pin').onclick = async () => {
-        const oldPin6 = document.getElementById('old-admin-pin-input').value.trim();
         const p1 = document.getElementById('new-admin-pin-input').value.trim();
         const p2 = document.getElementById('confirm-admin-pin-input').value.trim();
-        if (!/^\d{6}$/.test(oldPin6)) {
-          showToast('Masukkan 6 digit PIN Rahasia lama', 'error');
-          return;
-        }
-        const oldHash6 = await hashPinSecure(oldPin6, 'KADEALJU_ADMIN_6');
-        const currentSavedHash6 = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
-        if (oldHash6 !== currentSavedHash6) {
-          showToast('PIN Rahasia lama tidak sesuai!', 'error');
-          return;
+        if (hasAdminPin) {
+          const oldPin6 = document.getElementById('old-admin-pin-input').value.trim();
+          if (!/^\d{6}$/.test(oldPin6)) {
+            showToast('Masukkan 6 digit PIN Rahasia lama', 'error');
+            return;
+          }
+          const currentSalt6 = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
+          const oldHash6 = await hashPinSecure(oldPin6, currentSalt6);
+          const currentSavedHash6 = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
+          if (oldHash6 !== currentSavedHash6) {
+            showToast('PIN Rahasia lama tidak sesuai!', 'error');
+            return;
+          }
         }
         if (!/^\d{6}$/.test(p1)) {
           showToast('PIN Rahasia baru harus 6 digit angka', 'error');
@@ -2999,12 +4331,12 @@
           showToast('Konfirmasi PIN Rahasia baru tidak cocok', 'error');
           return;
         }
-        const newHash6 = await hashPinSecure(p1, 'KADEALJU_ADMIN_6');
+        const newSalt6 = generateRandomSalt();
+        const newHash6 = await hashPinSecure(p1, newSalt6);
+        setStorage(DB_KEYS.ADMIN_PIN_SALT, newSalt6);
         setStorage(DB_KEYS.ADMIN_PIN_HASH, newHash6);
-        document.getElementById('old-admin-pin-input').value = '';
-        document.getElementById('new-admin-pin-input').value = '';
-        document.getElementById('confirm-admin-pin-input').value = '';
-        showToast('PIN Rahasia 6 digit berhasil diperbarui');
+        showToast('PIN Rahasia 6 digit berhasil disimpan');
+        renderSettingsView();
       };
 
       document.getElementById('btn-dl-icon-192').onclick = () => downloadGeneratedIcon(192);
@@ -3016,6 +4348,7 @@
           receiptCfg: getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG),
           printerCfg: getStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG),
           transactions: getStorage(DB_KEYS.TRANSACTIONS, []),
+          tableOrders: getStorage(DB_KEYS.TABLE_ORDERS, []),
           counter: getStorage(DB_KEYS.RECEIPT_COUNTER, 1001)
         };
         const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
@@ -3039,6 +4372,7 @@
             if (parsed.receiptCfg) setStorage(DB_KEYS.RECEIPT_CFG, parsed.receiptCfg);
             if (parsed.printerCfg) setStorage(DB_KEYS.PRINTER_CFG, parsed.printerCfg);
             if (parsed.transactions) setStorage(DB_KEYS.TRANSACTIONS, parsed.transactions);
+            if (parsed.tableOrders) setStorage(DB_KEYS.TABLE_ORDERS, parsed.tableOrders);
             if (parsed.counter) setStorage(DB_KEYS.RECEIPT_COUNTER, parsed.counter);
             syncStoreBranding();
             syncPrinterStatusBadge();
@@ -3101,13 +4435,38 @@
       showConfirmModal('Kunci Aplikasi Kasir?', 'Anda harus memasukkan PIN 4 digit untuk kembali masuk.', () => {
         setStorage(DB_KEYS.LOGGED_IN, false);
         state.pinInput = '';
+        state.pinMode = 'login';
+        updatePinScreenPrompts();
         updatePinDots();
         document.getElementById('app-shell').classList.add('hidden');
         document.getElementById('pin-screen').classList.remove('hidden');
       }, 'Log Out', true);
     }
 
+    function lockWebZoom() {
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      document.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+    }
+
     function bindEvents() {
+      lockWebZoom();
+
       document.querySelectorAll('#pin-screen .pin-key').forEach(btn => {
         btn.onclick = () => handlePinKey(btn.dataset.key);
       });
@@ -3250,6 +4609,22 @@
       };
     }
 
+    function updatePinScreenPrompts() {
+      const titleEl = document.getElementById('pin-screen-title');
+      const subEl = document.getElementById('pin-screen-subtitle');
+      if (!titleEl || !subEl) return;
+      if (state.pinMode === 'setup1') {
+        titleEl.textContent = 'Buat PIN Kasir Baru';
+        subEl.textContent = 'Tentukan 4 Digit PIN keamanan perangkat ini';
+      } else if (state.pinMode === 'setup2') {
+        titleEl.textContent = 'Konfirmasi PIN Kasir';
+        subEl.textContent = 'Masukkan ulang 4 Digit PIN baru Anda';
+      } else {
+        titleEl.textContent = 'KADEAL JU POS';
+        subEl.textContent = 'Masukkan 4 Digit PIN Kasir';
+      }
+    }
+
     function updatePinDots() {
       const dots = document.querySelectorAll('#pin-dots .pin-dot');
       dots.forEach((dot, idx) => {
@@ -3258,14 +4633,14 @@
       });
     }
 
-    function triggerPinError() {
+    function triggerPinError(msg) {
       const dots = document.querySelectorAll('#pin-dots .pin-dot');
       dots.forEach(dot => {
         dot.classList.remove('filled');
         dot.classList.add('error');
       });
       state.pinInput = '';
-      showToast('PIN Kasir 4 digit salah!', 'error');
+      showToast(msg || 'PIN Kasir 4 digit salah!', 'error');
       setTimeout(() => {
         dots.forEach(dot => dot.classList.remove('error'));
       }, 450);
@@ -3288,9 +4663,43 @@
       updatePinDots();
 
       if (state.pinInput.length === 4) {
-        const enteredHash = await hashPinSecure(state.pinInput, 'KADEALJU_POS_4');
-        const savedHash = getStorage(DB_KEYS.PIN_HASH, '');
+        const entered = state.pinInput;
         state.pinInput = '';
+
+        if (state.pinMode === 'setup1') {
+          state.setupTempPin = entered;
+          state.pinMode = 'setup2';
+          updatePinScreenPrompts();
+          updatePinDots();
+          return;
+        }
+
+        if (state.pinMode === 'setup2') {
+          if (entered !== state.setupTempPin) {
+            state.setupTempPin = '';
+            state.pinMode = 'setup1';
+            updatePinScreenPrompts();
+            setTimeout(() => triggerPinError('Konfirmasi PIN tidak cocok, ulangi dari awal'), 140);
+            return;
+          }
+          const salt = generateRandomSalt();
+          const hash = await hashPinSecure(entered, salt);
+          setStorage(DB_KEYS.PIN_SALT, salt);
+          setStorage(DB_KEYS.PIN_HASH, hash);
+          state.setupTempPin = '';
+          state.pinMode = 'login';
+          setStorage(DB_KEYS.LOGGED_IN, true);
+          document.getElementById('pin-screen').classList.add('hidden');
+          document.getElementById('app-shell').classList.remove('hidden');
+          updatePinDots();
+          showToast('PIN Kasir berhasil dibuat & diamankan');
+          renderApp();
+          return;
+        }
+
+        const salt = getStorage(DB_KEYS.PIN_SALT, '');
+        const enteredHash = await hashPinSecure(entered, salt);
+        const savedHash = getStorage(DB_KEYS.PIN_HASH, '');
         if (enteredHash === savedHash) {
           setStorage(DB_KEYS.LOGGED_IN, true);
           document.getElementById('pin-screen').classList.add('hidden');
@@ -3299,7 +4708,7 @@
           showToast('Selamat datang di KADEAL JU');
           renderApp();
         } else {
-          setTimeout(triggerPinError, 140);
+          setTimeout(() => triggerPinError('PIN Kasir 4 digit salah!'), 140);
         }
       }
     }
@@ -3310,18 +4719,28 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      await initStorage();
+    document.addEventListener('DOMContentLoaded', () => {
+      initStorage();
       syncStoreBranding();
       bindEvents();
       registerServiceWorker();
 
-      const isLoggedIn = getStorage(DB_KEYS.LOGGED_IN, false);
-      if (isLoggedIn) {
+      const hasPinConfigured = Boolean(getStorage(DB_KEYS.PIN_HASH, ''));
+      const authenticated = isSessionAuthenticated();
+
+      if (!hasPinConfigured) {
+        state.pinMode = 'setup1';
+        updatePinScreenPrompts();
+        document.getElementById('pin-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      } else if (authenticated) {
+        state.pinMode = 'login';
         document.getElementById('pin-screen').classList.add('hidden');
         document.getElementById('app-shell').classList.remove('hidden');
         renderApp();
       } else {
+        state.pinMode = 'login';
+        updatePinScreenPrompts();
         document.getElementById('pin-screen').classList.remove('hidden');
         document.getElementById('app-shell').classList.add('hidden');
       }
