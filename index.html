@@ -3240,466 +3240,556 @@
       renderApp();
     }
 
-    function buildThermalReceiptHTML(tx) {
-      const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
-      const dt = tx.fullDateTime ? tx : { ...tx, ...formatDateTimePro(tx.timestamp) };
-      const wmText = cfg.watermarkText !== undefined ? String(cfg.watermarkText).trim() : DEFAULT_RECEIPT_CFG.watermarkText;
-      const wmSize = Math.max(5, Math.min(10, Number(cfg.watermarkSize || DEFAULT_RECEIPT_CFG.watermarkSize)));
-      const itemsHtml = tx.items.map(item => `
-        <div style="margin-bottom:2px;">
-          <div class="thermal-row">
-            <span class="thermal-bold" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.name)}</span>
-            <span class="thermal-bold">${(item.qty * item.price).toLocaleString('id-ID')}</span>
-          </div>
-          <div style="font-size:9px;color:#222;">${item.qty} x ${Number(item.price).toLocaleString('id-ID')}${item.note ? ` (${escapeHtml(item.note)})` : ''}</div>
-        </div>
-      `).join('');
-
-      return `
-        <div id="print-area" class="thermal-paper">
-          ${cfg.logoDataUrl ? `
-            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;background:transparent;">
-              <img src="${escapeHtml(cfg.logoDataUrl)}" alt="Logo" style="width:34px;height:34px;object-fit:contain;background:transparent;flex-shrink:0;">
-              <div style="flex:1;min-width:0;text-align:left;">
-                <div class="thermal-bold" style="font-size:11.5px;line-height:1.15;">${escapeHtml(cfg.storeName)}</div>
-                ${cfg.address ? `<div style="font-size:8.5px;line-height:1.2;">${escapeHtml(cfg.address)}</div>` : ''}
-                ${cfg.phone ? `<div style="font-size:8.5px;line-height:1.2;">${escapeHtml(cfg.phone)}</div>` : ''}
-              </div>
-            </div>
-          ` : `
-            <div class="thermal-center">
-              <div class="thermal-bold" style="font-size:12px;">${escapeHtml(cfg.storeName)}</div>
-              ${cfg.address ? `<div style="font-size:9px;">${escapeHtml(cfg.address)}</div>` : ''}
-              ${cfg.phone ? `<div style="font-size:9px;">${escapeHtml(cfg.phone)}</div>` : ''}
-            </div>
-          `}
-          <div class="thermal-divider"></div>
-          <div style="font-size:9px;">No: <span class="thermal-bold">${escapeHtml(tx.receiptNo)}</span></div>
-          <div style="font-size:9px;">${escapeHtml(dt.dayName ? `${dt.dayName}, ${dt.dateStr} ${dt.timeStr}` : `${tx.dateStr} ${tx.timeStr}`)}</div>
-          <div style="font-size:9px;" class="thermal-bold">${escapeHtml(tx.orderType)} • ${escapeHtml(tx.paymentMethod)}</div>
-          ${tx.orderDetail ? `<div style="font-size:9px;" class="thermal-bold">${escapeHtml(tx.orderDetail)}</div>` : ''}
-          <div class="thermal-divider"></div>
-          ${itemsHtml}
-          <div class="thermal-divider"></div>
-          <div class="thermal-row thermal-bold" style="font-size:11px;">
-            <span>TOTAL</span>
-            <span>Rp ${Number(tx.total).toLocaleString('id-ID')}</span>
-          </div>
-          <div class="thermal-row" style="font-size:9.5px;">
-            <span>Bayar</span>
-            <span>Rp ${Number(tx.paidAmount).toLocaleString('id-ID')}</span>
-          </div>
-          <div class="thermal-row thermal-bold" style="font-size:9.5px;">
-            <span>Kembali</span>
-            <span>Rp ${Number(tx.changeAmount).toLocaleString('id-ID')}</span>
-          </div>
-          <div class="thermal-divider"></div>
-          <div class="thermal-center" style="font-size:9px;">
-            ${cfg.footerMsg ? `<div>${escapeHtml(cfg.footerMsg)}</div>` : ''}
-            ${cfg.bottomNote ? `<div style="margin-top:2px;font-weight:700;">${escapeHtml(cfg.bottomNote)}</div>` : ''}
-            ${wmText ? `<div style="margin-top:5px;padding-top:3px;border-top:1px dotted #999;font-size:${wmSize}px;color:#444;letter-spacing:0.03em;">${escapeHtml(wmText)}</div>` : ''}
-          </div>
-        </div>
-      `;
-    }
-
-    function downloadReceiptAsImage(tx) {
-      const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
-      const dt = tx.fullDateTime ? tx : { ...tx, ...formatDateTimePro(tx.timestamp) };
-      const wmText = cfg.watermarkText !== undefined ? String(cfg.watermarkText).trim() : DEFAULT_RECEIPT_CFG.watermarkText;
-      const wmSize = Math.max(5, Math.min(10, Number(cfg.watermarkSize || DEFAULT_RECEIPT_CFG.watermarkSize)));
-
-      const width = 440;
-      const pad = 26;
-      const lineH = 24;
-      const estLines = 18 + (tx.items.length * 2.5) + (cfg.address ? 1 : 0) + (cfg.phone ? 1 : 0) + (cfg.footerMsg ? 1 : 0) + (cfg.bottomNote ? 1 : 0) + (wmText ? 2 : 0);
-      const height = Math.max(460, Math.round(estLines * lineH + 90));
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = '#000000';
-      ctx.textBaseline = 'top';
-
-      let y = 24;
-      const drawDashed = () => {
-        y += 6;
-        ctx.save();
-        ctx.setLineDash([5, 4]);
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(pad, y);
-        ctx.lineTo(width - pad, y);
-        ctx.stroke();
-        ctx.restore();
-        y += 10;
-      };
-
-      const finishCanvasRender = () => {
-        drawDashed();
-        ctx.textAlign = 'left';
-        ctx.font = '15px monospace';
-        ctx.fillText(`No: ${tx.receiptNo}`, pad, y);
-        y += 21;
-        ctx.fillText(`${dt.dayName ? `${dt.dayName}, ${dt.dateStr} ${dt.timeStr}` : `${tx.dateStr} ${tx.timeStr}`}`, pad, y);
-        y += 21;
-        ctx.font = 'bold 15px monospace';
-        ctx.fillText(`${tx.orderType} • ${tx.paymentMethod}`, pad, y);
-        y += 21;
-        if (tx.orderDetail) {
-          ctx.fillText(String(tx.orderDetail), pad, y);
-          y += 21;
-        }
-        drawDashed();
-
-        tx.items.forEach(it => {
-          const sub = (Number(it.qty) * Number(it.price)).toLocaleString('id-ID');
-          ctx.font = 'bold 16px monospace';
-          ctx.textAlign = 'left';
-          ctx.fillText(String(it.name).slice(0, 24), pad, y);
-          ctx.textAlign = 'right';
-          ctx.fillText(sub, width - pad, y);
-          y += 20;
-          ctx.font = '14px monospace';
-          ctx.textAlign = 'left';
-          ctx.fillStyle = '#222222';
-          ctx.fillText(`${it.qty} x ${Number(it.price).toLocaleString('id-ID')}${it.note ? ` (${it.note})` : ''}`.slice(0, 38), pad, y);
-          ctx.fillStyle = '#000000';
-          y += 23;
-        });
-
-        drawDashed();
-        ctx.font = 'bold 20px monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('TOTAL', pad, y);
-        ctx.textAlign = 'right';
-        ctx.fillText(`Rp ${Number(tx.total).toLocaleString('id-ID')}`, width - pad, y);
-        y += 26;
-
-        ctx.font = '16px monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('Bayar', pad, y);
-        ctx.textAlign = 'right';
-        ctx.fillText(`Rp ${Number(tx.paidAmount).toLocaleString('id-ID')}`, width - pad, y);
-        y += 22;
-
-        ctx.font = 'bold 16px monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('Kembali', pad, y);
-        ctx.textAlign = 'right';
-        ctx.fillText(`Rp ${Number(tx.changeAmount).toLocaleString('id-ID')}`, width - pad, y);
-        y += 24;
-
-        drawDashed();
-        ctx.textAlign = 'center';
-        ctx.font = '15px monospace';
-        if (cfg.footerMsg) {
-          ctx.fillText(String(cfg.footerMsg), width / 2, y);
-          y += 21;
-        }
-        if (cfg.bottomNote) {
-          ctx.font = 'bold 15px monospace';
-          ctx.fillText(String(cfg.bottomNote), width / 2, y);
-          y += 22;
-        }
-        if (wmText) {
-          y += 6;
-          ctx.save();
-          ctx.setLineDash([2, 3]);
-          ctx.strokeStyle = '#999999';
-          ctx.beginPath();
-          ctx.moveTo(pad + 20, y);
-          ctx.lineTo(width - pad - 20, y);
-          ctx.stroke();
-          ctx.restore();
-          y += 8;
-          ctx.font = `${Math.round(wmSize * 1.7)}px monospace`;
-          ctx.fillStyle = '#555555';
-          ctx.fillText(wmText, width / 2, y);
-          y += 22;
-        }
-
-        const finalH = Math.min(height, y + 18);
-        const cropped = document.createElement('canvas');
-        cropped.width = width;
-        cropped.height = finalH;
-        cropped.getContext('2d').drawImage(canvas, 0, 0);
-
-        const link = document.createElement('a');
-        link.download = `Struk-${tx.receiptNo || Date.now()}.png`;
-        link.href = cropped.toDataURL('image/png');
-        link.click();
-        showToast('Struk berhasil diunduh ke galeri/unduhan perangkat');
-      };
-
-      if (cfg.logoDataUrl) {
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          ctx.drawImage(logoImg, pad, y, 56, 56);
-          ctx.textAlign = 'left';
-          ctx.font = 'bold 20px monospace';
-          ctx.fillText(String(cfg.storeName || 'KADEAL JU').slice(0, 22), pad + 68, y + 2);
-          let subY = y + 26;
-          ctx.font = '14px monospace';
-          if (cfg.address) {
-            ctx.fillText(String(cfg.address).slice(0, 30), pad + 68, subY);
-            subY += 18;
-          }
-          if (cfg.phone) {
-            ctx.fillText(String(cfg.phone).slice(0, 30), pad + 68, subY);
-            subY += 18;
-          }
-          y = Math.max(y + 62, subY + 4);
-          finishCanvasRender();
-        };
-        logoImg.onerror = () => {
-          ctx.textAlign = 'center';
-          ctx.font = 'bold 21px monospace';
-          ctx.fillText(String(cfg.storeName || 'KADEAL JU'), width / 2, y);
-          y += 26;
-          finishCanvasRender();
-        };
-        logoImg.src = cfg.logoDataUrl;
-      } else {
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 21px monospace';
-        ctx.fillText(String(cfg.storeName || 'KADEAL JU'), width / 2, y);
-        y += 26;
-        ctx.font = '15px monospace';
-        if (cfg.address) {
-          ctx.fillText(String(cfg.address), width / 2, y);
-          y += 20;
-        }
-        if (cfg.phone) {
-          ctx.fillText(String(cfg.phone), width / 2, y);
-          y += 20;
-        }
-        finishCanvasRender();
-      }
-    }
-
-    function executeThermalPrint(tx) {
-      const printerCfg = getStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG);
-      const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
-      const wmText = cfg.watermarkText !== undefined ? String(cfg.watermarkText).trim() : DEFAULT_RECEIPT_CFG.watermarkText;
-
-      if (printerCfg.mode === 'rawbt') {
-        let lines = [];
-        lines.push(cfg.storeName);
-        if (cfg.address) lines.push(cfg.address);
-        lines.push('------------------------');
-        lines.push(`${tx.receiptNo} | ${tx.timeStr}`);
-        lines.push(`${tx.orderType} - ${tx.paymentMethod}`);
-        if (tx.orderDetail) lines.push(tx.orderDetail);
-        lines.push('------------------------');
-        tx.items.forEach(it => {
-          lines.push(`${it.name}`);
-          lines.push(`${it.qty}x${it.price} = ${it.qty * it.price}`);
-        });
-        lines.push('------------------------');
-        lines.push(`TOTAL   : Rp ${tx.total}`);
-        lines.push(`BAYAR   : Rp ${tx.paidAmount}`);
-        lines.push(`KEMBALI : Rp ${tx.changeAmount}`);
-        lines.push('------------------------');
-        if (cfg.footerMsg) lines.push(cfg.footerMsg);
-        if (cfg.bottomNote) lines.push(cfg.bottomNote);
-        if (wmText) lines.push(wmText);
-        lines.push('\n\n');
-        const encoded = encodeURIComponent(lines.join('\n'));
-        window.location.href = `rawbt:${encoded}`;
-        showToast('Mengirim struk ke aplikasi RawBT Android...');
+    function renderReceiptStep() {
+      const viewport = document.getElementById('main-viewport');
+      const tx = state.lastTransaction;
+      if (!tx) {
+        state.posStep = 'Makanan';
+        renderApp();
         return;
       }
-
-      if (printerCfg.mode === 'wifi') {
-        showToast(`Mencetak ke IP Thermal ${printerCfg.ipAddress}:9100 & Browser Print...`);
-      }
-
-      window.print();
-    }
-
-    function renderSmartCalculatorView() {
-      const viewport = document.getElementById('main-viewport');
-      const calcItems = getStorage(DB_KEYS.SMART_CALC_ITEMS, []);
-      const totalAmount = calcItems.reduce((sum, it) => sum + (Number(it.qty) * Number(it.price)), 0);
-      const paidVal = state.calcPayMethod === 'Cash' ? Number(state.calcCashPaid || 0) : totalAmount;
-      const changeVal = Math.max(0, paidVal - totalAmount);
-
-      const buildCalcReceiptTx = () => {
-        const now = new Date();
-        const dtInfo = formatDateTimePro(now);
-        const receiptNo = `CALC-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
-        const effPaid = state.calcPayMethod === 'Cash' && paidVal >= totalAmount ? paidVal : totalAmount;
-        return {
-          receiptNo,
-          timestamp: now.toISOString(),
-          dayName: dtInfo.dayName,
-          dateStr: dtInfo.dateStr,
-          timeStr: dtInfo.timeStr,
-          fullDateTime: dtInfo.fullStr,
-          orderType: 'Kalkulator Pintar',
-          orderDetail: state.calcCustomer.trim() ? `Pelanggan: ${state.calcCustomer.trim()}` : '',
-          items: calcItems.map(it => ({
-            name: it.name,
-            qty: Number(it.qty),
-            price: Number(it.price),
-            note: ''
-          })),
-          total: totalAmount,
-          paymentMethod: state.calcPayMethod,
-          paidAmount: effPaid,
-          changeAmount: Math.max(0, effPaid - totalAmount)
-        };
-      };
-
-      const itemsListHtml = calcItems.length === 0
-        ? `<div style="text-align:center;padding:20px 12px;color:var(--text-muted);font-size:0.82rem;">Belum ada daftar item hitungan. Tambahkan nama item & nominal di atas.</div>`
-        : calcItems.map((it, idx) => `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px dashed var(--border-color);">
-            <div style="flex:1;min-width:0;">
-              <div style="font-weight:800;font-size:0.88rem;color:var(--text-primary);">${escapeHtml(it.name)}</div>
-              <div style="font-size:0.76rem;color:var(--brand-primary);font-weight:700;">${formatRupiah(it.price)} × ${it.qty} = ${formatRupiah(it.price * it.qty)}</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <div class="qty-controls" style="width:96px;">
-                <button type="button" class="qty-btn minus" data-calc-dec="${idx}" style="width:26px;height:26px;">−</button>
-                <span class="qty-val" style="font-size:0.82rem;">${it.qty}</span>
-                <button type="button" class="qty-btn plus" data-calc-inc="${idx}" style="width:26px;height:26px;">+</button>
-              </div>
-              <button type="button" class="icon-btn" data-calc-del="${idx}" style="width:32px;height:32px;color:var(--danger);" title="Hapus Item">${ICONS.trash}</button>
-            </div>
-          </div>
-        `).join('');
 
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Kalkulator Pintar & Struk Instan</h2>
-              <p class="section-subtitle">Hitung rincian item custom, cetak struk thermal, & unduh gambar struk</p>
+              <h2 class="section-title">Pembayaran Berhasil</h2>
+              <p class="section-subtitle">Struk thermal 58mm siap dicetak atau diunduh</p>
             </div>
-            ${calcItems.length > 0 ? `<button type="button" class="btn-danger" id="btn-calc-clear-all">${ICONS.trash} Bersihkan</button>` : ''}
+            <button type="button" class="btn-primary" id="btn-new-order-top">${ICONS.plus} Transaksi Baru</button>
           </div>
 
           <div class="card-panel">
-            <div style="font-weight:800;font-size:0.9rem;margin-bottom:8px;">Kalkulator Cepat & Input Harga</div>
-            <div style="padding:12px 14px;border-radius:14px;background:var(--bg-elevated);border:1.5px solid var(--border-color);text-align:right;font-family:var(--font-mono);">
-              <div id="calc-expr-display" style="font-size:0.78rem;color:var(--text-secondary);min-height:18px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(state.calcExpr || '0')}</div>
-              <div id="calc-res-display" style="font-size:1.55rem;font-weight:800;color:var(--brand-primary);margin-top:2px;">${escapeHtml(state.calcResult)}</div>
+            <div class="receipt-preview-wrapper">
+              ${buildThermalReceiptHTML(tx)}
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+              <button type="button" class="btn-primary" id="btn-print-receipt" style="padding:14px;">
+                ${ICONS.printer} <span>Cetak Struk 58mm</span>
+              </button>
+              <button type="button" class="btn-secondary" id="btn-download-receipt" style="padding:14px;">
+                ${ICONS.download} <span>Download Struk</span>
+              </button>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-finish-receipt" style="width:100%;margin-top:10px;padding:13px;">
+              Selesai & Kembali ke Kasir
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-print-receipt').onclick = () => executeThermalPrint(tx);
+      document.getElementById('btn-download-receipt').onclick = () => downloadReceiptAsImage(tx);
+      const startNewFn = () => {
+        state.lastTransaction = null;
+        state.posStep = 'Makanan';
+        renderApp();
+      };
+      document.getElementById('btn-new-order-top').onclick = startNewFn;
+      document.getElementById('btn-finish-receipt').onclick = startNewFn;
+    }
+
+    function buildThermalReceiptHTML(tx) {
+      const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+      const dt = tx.dayName ? tx : { ...tx, ...formatDateTimePro(tx.timestamp) };
+      const wmText = (cfg.watermarkText !== undefined ? cfg.watermarkText : DEFAULT_RECEIPT_CFG.watermarkText || '').trim();
+      const wmSize = Math.max(5, Math.min(10, Number(cfg.watermarkSize || DEFAULT_RECEIPT_CFG.watermarkSize || 7)));
+
+      const itemsRows = (tx.items || []).map(it => {
+        const sub = Number(it.price || 0) * Number(it.qty || 0);
+        return `
+          <div style="margin-bottom:3px;">
+            <div class="thermal-bold">${escapeHtml(it.name)}</div>
+            <div class="thermal-row">
+              <span>${Number(it.qty)} x ${Number(it.price).toLocaleString('id-ID')}</span>
+              <span>${sub.toLocaleString('id-ID')}</span>
+            </div>
+            ${it.note ? `<div style="font-size:9px;color:#333;">* ${escapeHtml(it.note)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div id="print-area" class="thermal-paper">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            ${cfg.logoDataUrl ? `<img src="${escapeHtml(cfg.logoDataUrl)}" alt="Logo" style="width:34px;height:34px;object-fit:contain;background:transparent;flex-shrink:0;">` : ''}
+            <div style="flex:1;min-width:0;${cfg.logoDataUrl ? 'text-align:left;' : 'text-align:center;'}">
+              <div class="thermal-bold" style="font-size:12px;line-height:1.15;">${escapeHtml(cfg.storeName || 'KADEAL JU')}</div>
+              ${cfg.address ? `<div style="font-size:9px;">${escapeHtml(cfg.address)}</div>` : ''}
+              ${cfg.phone ? `<div style="font-size:9px;">Telp: ${escapeHtml(cfg.phone)}</div>` : ''}
+            </div>
+          </div>
+          <div class="thermal-divider"></div>
+          <div class="thermal-row" style="font-size:9px;">
+            <span>No: ${escapeHtml(tx.receiptNo)}</span>
+            <span>${escapeHtml(dt.timeStr || '')}</span>
+          </div>
+          <div class="thermal-row" style="font-size:9px;">
+            <span>${escapeHtml(dt.dayName || '')}, ${escapeHtml(dt.dateStr || '')}</span>
+            <span>${escapeHtml(tx.paymentMethod || 'Cash')}</span>
+          </div>
+          <div style="font-size:9px;margin-top:1px;">
+            <span>Layanan: <strong>${escapeHtml(tx.orderType || '')}</strong>${tx.orderDetail ? ` (${escapeHtml(tx.orderDetail)})` : ''}</span>
+          </div>
+          <div class="thermal-divider"></div>
+          ${itemsRows}
+          <div class="thermal-divider"></div>
+          <div class="thermal-row thermal-bold" style="font-size:11px;">
+            <span>TOTAL</span>
+            <span>Rp ${Number(tx.total || 0).toLocaleString('id-ID')}</span>
+          </div>
+          <div class="thermal-row" style="font-size:9.5px;">
+            <span>Bayar (${escapeHtml(tx.paymentMethod || 'Cash')})</span>
+            <span>Rp ${Number(tx.paidAmount || tx.total || 0).toLocaleString('id-ID')}</span>
+          </div>
+          <div class="thermal-row" style="font-size:9.5px;">
+            <span>Kembali</span>
+            <span>Rp ${Number(tx.changeAmount || 0).toLocaleString('id-ID')}</span>
+          </div>
+          <div class="thermal-divider"></div>
+          ${cfg.footerMsg ? `<div class="thermal-center thermal-bold" style="font-size:9.5px;margin-top:2px;">${escapeHtml(cfg.footerMsg)}</div>` : ''}
+          ${cfg.bottomNote ? `<div class="thermal-center" style="font-size:8.5px;margin-top:2px;">${escapeHtml(cfg.bottomNote)}</div>` : ''}
+          ${wmText ? `<div class="thermal-center" style="font-size:${wmSize}px;color:#444;margin-top:5px;letter-spacing:0.02em;">${escapeHtml(wmText)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function executeThermalPrint(tx) {
+      const prCfg = getStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG);
+      if (prCfg.mode === 'rawbt') {
+        const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+        const dt = tx.dayName ? tx : { ...tx, ...formatDateTimePro(tx.timestamp) };
+        const wmText = (cfg.watermarkText !== undefined ? cfg.watermarkText : DEFAULT_RECEIPT_CFG.watermarkText || '').trim();
+        const lines = [
+          (cfg.storeName || 'KADEAL JU').toUpperCase(),
+          cfg.address || '',
+          cfg.phone ? `Telp: ${cfg.phone}` : '',
+          '--------------------------------',
+          `No   : ${tx.receiptNo}`,
+          `Waktu: ${dt.dayName}, ${dt.dateStr} ${dt.timeStr}`,
+          `Info : ${tx.orderType}${tx.orderDetail ? ` (${tx.orderDetail})` : ''}`,
+          '--------------------------------'
+        ];
+        (tx.items || []).forEach(it => {
+          lines.push(it.name);
+          lines.push(`${it.qty} x ${Number(it.price).toLocaleString('id-ID')} = ${(it.qty * it.price).toLocaleString('id-ID')}`);
+          if (it.note) lines.push(`  * ${it.note}`);
+        });
+        lines.push('--------------------------------');
+        lines.push(`TOTAL   : Rp ${Number(tx.total || 0).toLocaleString('id-ID')}`);
+        lines.push(`BAYAR   : Rp ${Number(tx.paidAmount || tx.total || 0).toLocaleString('id-ID')}`);
+        lines.push(`KEMBALI : Rp ${Number(tx.changeAmount || 0).toLocaleString('id-ID')}`);
+        lines.push('--------------------------------');
+        if (cfg.footerMsg) lines.push(cfg.footerMsg);
+        if (cfg.bottomNote) lines.push(cfg.bottomNote);
+        if (wmText) lines.push(wmText);
+        lines.push('\n\n');
+        const rawText = encodeURIComponent(lines.filter(Boolean).join('\n'));
+        window.location.href = `rawbt:${rawText}`;
+        return;
+      }
+
+      if (!document.getElementById('print-area')) {
+        const tempDiv = document.createElement('div');
+        tempDiv.id = 'temp-print-wrapper';
+        tempDiv.innerHTML = buildThermalReceiptHTML(tx);
+        document.body.appendChild(tempDiv);
+        window.print();
+        setTimeout(() => tempDiv.remove(), 500);
+        return;
+      }
+      window.print();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let current = '';
+      words.forEach(w => {
+        const test = current ? `${current} ${w}` : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      return lines.length ? lines : [''];
+    }
+
+    function downloadReceiptAsImage(tx) {
+      const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+      const dt = tx.dayName ? tx : { ...tx, ...formatDateTimePro(tx.timestamp) };
+      const wmText = (cfg.watermarkText !== undefined ? cfg.watermarkText : DEFAULT_RECEIPT_CFG.watermarkText || '').trim();
+      const wmSize = Math.max(5, Math.min(10, Number(cfg.watermarkSize || DEFAULT_RECEIPT_CFG.watermarkSize || 7)));
+
+      const width = 440;
+      const pad = 22;
+      const innerW = width - pad * 2;
+      const itemCount = (tx.items || []).length;
+      const estHeight = 460 + itemCount * 58;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = estHeight;
+      const ctx = canvas.getContext('2d');
+
+      const renderAndSave = (logoImg) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, estHeight);
+        ctx.fillStyle = '#0f172a';
+        ctx.textBaseline = 'top';
+
+        let y = 22;
+        if (logoImg) {
+          const logoBox = 54;
+          ctx.drawImage(logoImg, pad, y, logoBox, logoBox);
+          const textX = pad + logoBox + 12;
+          const availW = innerW - logoBox - 12;
+          ctx.textAlign = 'left';
+          ctx.font = 'bold 18px monospace';
+          wrapCanvasLines(ctx, cfg.storeName || 'KADEAL JU', availW).forEach(line => {
+            ctx.fillText(line, textX, y);
+            y += 22;
+          });
+          ctx.font = '12px monospace';
+          if (cfg.address) {
+            wrapCanvasLines(ctx, cfg.address, availW).forEach(line => {
+              ctx.fillText(line, textX, y);
+              y += 16;
+            });
+          }
+          if (cfg.phone) {
+            ctx.fillText(`Telp: ${cfg.phone}`, textX, y);
+            y += 16;
+          }
+          y = Math.max(y, 22 + logoBox + 8);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 19px monospace';
+          wrapCanvasLines(ctx, cfg.storeName || 'KADEAL JU', innerW).forEach(line => {
+            ctx.fillText(line, width / 2, y);
+            y += 23;
+          });
+          ctx.font = '12px monospace';
+          if (cfg.address) {
+            wrapCanvasLines(ctx, cfg.address, innerW).forEach(line => {
+              ctx.fillText(line, width / 2, y);
+              y += 16;
+            });
+          }
+          if (cfg.phone) {
+            ctx.fillText(`Telp: ${cfg.phone}`, width / 2, y);
+            y += 16;
+          }
+        }
+
+        const drawDash = () => {
+          y += 6;
+          ctx.strokeStyle = '#334155';
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(width - pad, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          y += 10;
+        };
+
+        drawDash();
+        ctx.font = '12px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`No: ${tx.receiptNo}`, pad, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${dt.timeStr || ''}`, width - pad, y);
+        y += 18;
+
+        ctx.textAlign = 'left';
+        ctx.fillText(`${dt.dayName || ''}, ${dt.dateStr || ''}`, pad, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${tx.paymentMethod || 'Cash'}`, width - pad, y);
+        y += 18;
+
+        ctx.textAlign = 'left';
+        ctx.fillText(`Layanan: ${tx.orderType || ''}${tx.orderDetail ? ` (${tx.orderDetail})` : ''}`, pad, y);
+        y += 18;
+
+        drawDash();
+        (tx.items || []).forEach(it => {
+          ctx.textAlign = 'left';
+          ctx.font = 'bold 13px monospace';
+          wrapCanvasLines(ctx, it.name, innerW).forEach(line => {
+            ctx.fillText(line, pad, y);
+            y += 17;
+          });
+          ctx.font = '12px monospace';
+          ctx.fillText(`${it.qty} x ${Number(it.price).toLocaleString('id-ID')}`, pad, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(`${(Number(it.qty) * Number(it.price)).toLocaleString('id-ID')}`, width - pad, y);
+          y += 17;
+          if (it.note) {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(`* ${it.note}`, pad, y);
+            ctx.fillStyle = '#0f172a';
+            y += 16;
+          }
+          y += 4;
+        });
+
+        drawDash();
+        ctx.font = 'bold 15px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('TOTAL', pad, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Rp ${Number(tx.total || 0).toLocaleString('id-ID')}`, width - pad, y);
+        y += 22;
+
+        ctx.font = '12px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Bayar (${tx.paymentMethod || 'Cash'})`, pad, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Rp ${Number(tx.paidAmount || tx.total || 0).toLocaleString('id-ID')}`, width - pad, y);
+        y += 18;
+
+        ctx.textAlign = 'left';
+        ctx.fillText('Kembali', pad, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Rp ${Number(tx.changeAmount || 0).toLocaleString('id-ID')}`, width - pad, y);
+        y += 18;
+
+        drawDash();
+        ctx.textAlign = 'center';
+        if (cfg.footerMsg) {
+          ctx.font = 'bold 12px monospace';
+          wrapCanvasLines(ctx, cfg.footerMsg, innerW).forEach(line => {
+            ctx.fillText(line, width / 2, y);
+            y += 17;
+          });
+        }
+        if (cfg.bottomNote) {
+          ctx.font = '11px monospace';
+          wrapCanvasLines(ctx, cfg.bottomNote, innerW).forEach(line => {
+            ctx.fillText(line, width / 2, y);
+            y += 15;
+          });
+        }
+        if (wmText) {
+          y += 4;
+          const scaledWm = Math.max(9, wmSize + 4);
+          ctx.font = `${scaledWm}px monospace`;
+          ctx.fillStyle = '#475569';
+          ctx.fillText(wmText, width / 2, y);
+          y += scaledWm + 6;
+        }
+
+        const finalHeight = y + 20;
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = width;
+        outCanvas.height = finalHeight;
+        outCanvas.getContext('2d').drawImage(canvas, 0, 0);
+
+        const dataUrl = outCanvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `Struk-${tx.receiptNo || Date.now()}.png`;
+        link.click();
+        showToast('Struk berhasil diunduh ke galeri/unduhan');
+      };
+
+      if (cfg.logoDataUrl) {
+        const img = new Image();
+        img.onload = () => renderAndSave(img);
+        img.onerror = () => renderAndSave(null);
+        img.src = cfg.logoDataUrl;
+      } else {
+        renderAndSave(null);
+      }
+    }
+
+    function evaluateSafeMathExpr(expr) {
+      const sanitized = String(expr || '')
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/[^0-9+\-*/().]/g, '');
+      if (!sanitized) return 0;
+      try {
+        const val = Function(`"use strict"; return (${sanitized});`)();
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          return Math.round(val * 100) / 100;
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderSmartCalculatorView() {
+      const viewport = document.getElementById('main-viewport');
+      const items = getStorage(DB_KEYS.SMART_CALC_ITEMS, []);
+      const grandTotal = items.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 0), 0);
+      if (state.calcPayMethod !== 'Cash' || state.calcCashPaid === 0) {
+        state.calcCashPaid = grandTotal;
+      }
+
+      const itemsListHtml = items.length === 0
+        ? `<div style="text-align:center;padding:18px 10px;color:var(--text-muted);font-size:0.8rem;">Belum ada item dalam daftar kalkulator. Tambahkan item di atas untuk dicetak atau diunduh struknya.</div>`
+        : items.map((it, idx) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px dashed var(--border-color);">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:800;font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
+              <div style="font-size:0.76rem;color:var(--brand-primary);font-weight:700;">${formatRupiah(it.price)} × ${it.qty} = ${formatRupiah(it.price * it.qty)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="qty-controls" style="width:96px;">
+                <button type="button" class="qty-btn minus" data-sc-dec="${idx}" style="width:28px;height:28px;">−</button>
+                <span class="qty-val" style="font-size:0.84rem;">${it.qty}</span>
+                <button type="button" class="qty-btn plus" data-sc-inc="${idx}" style="width:28px;height:28px;">+</button>
+              </div>
+              <button type="button" class="icon-btn" data-sc-del="${idx}" style="width:32px;height:32px;color:var(--danger);" title="Hapus Item">${ICONS.trash}</button>
+            </div>
+          </div>
+        `).join('');
+
+      const buildSmartCalcTx = () => {
+        const now = new Date();
+        const dt = formatDateTimePro(now);
+        const paid = state.calcPayMethod === 'Cash' ? Math.max(grandTotal, Number(state.calcCashPaid || grandTotal)) : grandTotal;
+        return {
+          receiptNo: `CALC-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`,
+          timestamp: now.toISOString(),
+          dayName: dt.dayName,
+          dateStr: dt.dateStr,
+          timeStr: dt.timeStr,
+          fullDateTime: dt.fullStr,
+          orderType: 'Nota Kalkulator',
+          orderDetail: state.calcCustomer.trim() || 'Hitung Cepat',
+          items: items.map(it => ({
+            name: it.name,
+            qty: Number(it.qty),
+            price: Number(it.price),
+            note: ''
+          })),
+          total: grandTotal,
+          paymentMethod: state.calcPayMethod,
+          paidAmount: paid,
+          changeAmount: Math.max(0, paid - grandTotal)
+        };
+      };
+
+      viewport.innerHTML = `
+        <div class="flow-container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Kalkulator Pintar & Nota Kustom</h2>
+              <p class="section-subtitle">Hitung cepat, susun daftar item kustom, cetak thermal 58mm, & download struk</p>
+            </div>
+            ${items.length > 0 ? `<button type="button" class="btn-danger" id="btn-sc-clear-all" style="padding:8px 12px;font-size:0.78rem;">${ICONS.trash} Bersihkan</button>` : ''}
+          </div>
+
+          <div class="card-panel">
+            <div style="font-weight:800;font-size:0.9rem;margin-bottom:8px;">Kalkulator Hitung Cepat</div>
+            <div style="padding:12px 14px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-color);text-align:right;font-family:var(--font-mono);">
+              <div id="sc-expr-display" style="font-size:0.8rem;color:var(--text-secondary);min-height:18px;word-break:break-all;">${escapeHtml(state.calcExpr || '0')}</div>
+              <div id="sc-res-display" style="font-size:1.45rem;font-weight:800;color:var(--brand-primary);margin-top:2px;">${escapeHtml(state.calcResult)}</div>
             </div>
             <div class="calc-keypad-grid">
               <button type="button" class="calc-key-btn clr" data-ckey="C">C</button>
               <button type="button" class="calc-key-btn op" data-ckey="DEL">⌫</button>
-              <button type="button" class="calc-key-btn op" data-ckey="/">÷</button>
-              <button type="button" class="calc-key-btn op" data-ckey="*">×</button>
+              <button type="button" class="calc-key-btn op" data-ckey="÷">÷</button>
+              <button type="button" class="calc-key-btn op" data-ckey="×">×</button>
+
               <button type="button" class="calc-key-btn" data-ckey="7">7</button>
               <button type="button" class="calc-key-btn" data-ckey="8">8</button>
               <button type="button" class="calc-key-btn" data-ckey="9">9</button>
               <button type="button" class="calc-key-btn op" data-ckey="-">−</button>
+
               <button type="button" class="calc-key-btn" data-ckey="4">4</button>
               <button type="button" class="calc-key-btn" data-ckey="5">5</button>
               <button type="button" class="calc-key-btn" data-ckey="6">6</button>
               <button type="button" class="calc-key-btn op" data-ckey="+">+</button>
+
               <button type="button" class="calc-key-btn" data-ckey="1">1</button>
               <button type="button" class="calc-key-btn" data-ckey="2">2</button>
               <button type="button" class="calc-key-btn" data-ckey="3">3</button>
               <button type="button" class="calc-key-btn eq" data-ckey="=">=</button>
-              <button type="button" class="calc-key-btn" data-ckey="0" style="grid-column:span 2;">0</button>
+
+              <button type="button" class="calc-key-btn" data-ckey="0">0</button>
+              <button type="button" class="calc-key-btn" data-ckey="00">00</button>
               <button type="button" class="calc-key-btn" data-ckey="000">000</button>
-              <button type="button" class="calc-key-btn op" id="btn-calc-use-price" style="font-family:var(--font-sans);font-size:0.74rem;">Pakai Harga</button>
+              <button type="button" class="calc-key-btn op" id="btn-sc-use-result" style="font-family:var(--font-sans);font-size:0.72rem;">Pakai Harga</button>
             </div>
           </div>
 
           <div class="card-panel">
-            <div style="font-weight:800;font-size:0.9rem;margin-bottom:10px;">Tambah Item ke Daftar Hitung</div>
+            <div style="font-weight:800;font-size:0.9rem;margin-bottom:10px;">Tambah Item ke Daftar Struk</div>
             <div class="form-group">
-              <label class="form-label">Nama Item / Keterangan</label>
-              <input type="text" id="calc-item-name" class="form-control" placeholder="Contoh: Paket Prasmanan / Jasa / Kopi Custom">
+              <label class="form-label">Nama Item / Barang / Jasa</label>
+              <input type="text" id="sc-item-name" class="form-control" placeholder="Contoh: Paket Catering / Kopi Spesial">
             </div>
-            <div style="display:grid;grid-template-columns:1.4fr 0.8fr;gap:10px;">
+            <div style="display:grid;grid-template-columns:1.4fr 0.7fr;gap:10px;">
               <div class="form-group">
                 <label class="form-label">Harga Satuan (Rp)</label>
-                <input type="number" id="calc-item-price" class="form-control" inputmode="numeric" placeholder="15000">
+                <input type="number" id="sc-item-price" class="form-control" inputmode="numeric" placeholder="15000">
               </div>
               <div class="form-group">
-                <label class="form-label">Jumlah (Qty)</label>
-                <input type="number" id="calc-item-qty" class="form-control" inputmode="numeric" value="1" min="1">
+                <label class="form-label">Jumlah</label>
+                <input type="number" id="sc-item-qty" class="form-control" inputmode="numeric" min="1" value="1">
               </div>
             </div>
-            <button type="button" class="btn-primary" id="btn-calc-add-item" style="width:100%;">
-              ${ICONS.plus} <span>Masukkan ke Daftar Struk</span>
+            <button type="button" class="btn-primary" id="btn-sc-add-item" style="width:100%;">
+              ${ICONS.plus} <span>Tambahkan ke Daftar Struk</span>
             </button>
           </div>
 
           <div class="card-panel">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span style="font-weight:800;font-size:0.92rem;">Rincian Item (${calcItems.reduce((a, b) => a + Number(b.qty), 0)} Item)</span>
-              <span style="font-weight:800;font-size:1.05rem;color:var(--brand-primary);">${formatRupiah(totalAmount)}</span>
+              <span style="font-weight:800;font-size:0.92rem;">Rincian Nota Kalkulator (${items.length} Baris)</span>
+              <span style="font-weight:800;color:var(--brand-primary);font-size:1rem;">${formatRupiah(grandTotal)}</span>
             </div>
-            <div>${itemsListHtml}</div>
 
-            ${calcItems.length > 0 ? `
-              <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color);">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-                  <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label">Nama Pelanggan (Opsional)</label>
-                    <input type="text" id="calc-cust-input" class="form-control" value="${escapeHtml(state.calcCustomer)}" placeholder="Nama pembeli">
+            ${itemsListHtml}
+
+            ${items.length > 0 ? `
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border-color);">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div class="form-group">
+                    <label class="form-label">Keterangan / Pelanggan</label>
+                    <input type="text" id="sc-customer-input" class="form-control" value="${escapeHtml(state.calcCustomer)}" placeholder="Umum">
                   </div>
-                  <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label">Metode Bayar</label>
-                    <select id="calc-method-select" class="form-control">
+                  <div class="form-group">
+                    <label class="form-label">Metode Pembayaran</label>
+                    <select id="sc-pay-method" class="form-control">
                       <option value="Cash" ${state.calcPayMethod === 'Cash' ? 'selected' : ''}>Cash</option>
                       <option value="Transfer (TF)" ${state.calcPayMethod === 'Transfer (TF)' ? 'selected' : ''}>Transfer (TF)</option>
                       <option value="QRIS" ${state.calcPayMethod === 'QRIS' ? 'selected' : ''}>QRIS</option>
                     </select>
                   </div>
                 </div>
-                ${state.calcPayMethod === 'Cash' ? `
-                  <div class="form-group">
-                    <label class="form-label">Nominal Uang Dibayar (Rp)</label>
-                    <input type="number" id="calc-cash-paid" class="form-control" inputmode="numeric" value="${state.calcCashPaid || totalAmount}" placeholder="${totalAmount}">
-                    <div style="font-size:0.78rem;font-weight:700;color:var(--brand-primary);margin-top:5px;">
-                      Kembalian: ${formatRupiah(changeVal)}
-                    </div>
-                  </div>
-                ` : ''}
+                <div class="form-group">
+                  <label class="form-label">Nominal Dibayar (Rp)</label>
+                  <input type="number" id="sc-cash-paid" class="form-control" inputmode="numeric" value="${state.calcCashPaid || grandTotal}">
+                </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
-                  <button type="button" class="btn-primary" id="btn-calc-print">
+                <div class="receipt-preview-wrapper" style="padding:10px 0;">
+                  ${buildThermalReceiptHTML(buildSmartCalcTx())}
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+                  <button type="button" class="btn-primary" id="btn-sc-print" style="padding:13px;">
                     ${ICONS.printer} <span>Cetak Struk</span>
                   </button>
-                  <button type="button" class="btn-secondary" id="btn-calc-download">
+                  <button type="button" class="btn-secondary" id="btn-sc-download" style="padding:13px;">
                     ${ICONS.download} <span>Download Struk</span>
                   </button>
                 </div>
-                <button type="button" class="btn-secondary" id="btn-calc-preview" style="width:100%;margin-top:8px;">
-                  Lihat Pratinjau Struk 58mm
-                </button>
               </div>
             ` : ''}
           </div>
-          <div id="calc-hidden-print-area" class="hidden"></div>
         </div>
       `;
-
-      const evalSafeCalc = (expr) => {
-        const sanitized = String(expr || '').replace(/[^0-9+\-*/.]/g, '');
-        if (!sanitized) return '0';
-        try {
-          const val = Function(`"use strict"; return (${sanitized})`)();
-          if (typeof val === 'number' && Number.isFinite(val)) {
-            return String(Math.round(val * 100) / 100);
-          }
-          return '0';
-        } catch (e) {
-          return state.calcResult || '0';
-        }
-      };
 
       viewport.querySelectorAll('[data-ckey]').forEach(btn => {
         btn.onclick = () => {
@@ -3709,149 +3799,928 @@
             state.calcResult = '0';
           } else if (k === 'DEL') {
             state.calcExpr = state.calcExpr.slice(0, -1);
-            state.calcResult = state.calcExpr ? evalSafeCalc(state.calcExpr) : '0';
+            const ev = evaluateSafeMathExpr(state.calcExpr);
+            state.calcResult = ev !== null ? ev.toLocaleString('id-ID') : state.calcResult;
           } else if (k === '=') {
-            const res = evalSafeCalc(state.calcExpr);
-            state.calcResult = res;
-            state.calcExpr = res === '0' ? '' : res;
+            const ev = evaluateSafeMathExpr(state.calcExpr);
+            if (ev !== null) {
+              state.calcResult = ev.toLocaleString('id-ID');
+              state.calcExpr = String(ev);
+            } else {
+              showToast('Ekspresi hitungan tidak valid', 'warning');
+            }
           } else {
             state.calcExpr += k;
-            if (/^\d+$/.test(state.calcExpr)) {
-              state.calcResult = Number(state.calcExpr).toLocaleString('id-ID');
-            } else {
-              state.calcResult = evalSafeCalc(state.calcExpr);
+            const ev = evaluateSafeMathExpr(state.calcExpr);
+            if (ev !== null) {
+              state.calcResult = ev.toLocaleString('id-ID');
             }
           }
-          document.getElementById('calc-expr-display').textContent = state.calcExpr || '0';
-          document.getElementById('calc-res-display').textContent = state.calcResult;
+          document.getElementById('sc-expr-display').textContent = state.calcExpr || '0';
+          document.getElementById('sc-res-display').textContent = state.calcResult;
         };
       });
 
-      document.getElementById('btn-calc-use-price').onclick = () => {
-        const rawNum = Math.max(0, Math.round(Number(evalSafeCalc(state.calcExpr || state.calcResult.replace(/\./g, '')))));
-        const priceInp = document.getElementById('calc-item-price');
-        if (priceInp && rawNum > 0) {
-          priceInp.value = rawNum;
-          showToast(`Nominal Rp ${rawNum.toLocaleString('id-ID')} dimasukkan ke harga satuan`);
+      document.getElementById('btn-sc-use-result').onclick = () => {
+        const numVal = Math.max(0, Math.round(Number(String(state.calcResult).replace(/\./g, '').replace(/,/g, '.')) || 0));
+        const priceInp = document.getElementById('sc-item-price');
+        if (priceInp) {
+          priceInp.value = numVal > 0 ? numVal : '';
+          priceInp.focus();
+          showToast(`Nominal ${formatRupiah(numVal)} dimasukkan ke harga item`, 'info');
         }
       };
 
-      document.getElementById('btn-calc-add-item').onclick = () => {
-        const nameInp = document.getElementById('calc-item-name');
-        const priceInp = document.getElementById('calc-item-price');
-        const qtyInp = document.getElementById('calc-item-qty');
-        const name = nameInp.value.trim() || `Item #${calcItems.length + 1}`;
-        const price = Number(priceInp.value || 0);
-        const qty = Math.max(1, Math.floor(Number(qtyInp.value || 1)));
-        if (price <= 0) {
-          showToast('Masukkan harga satuan item lebih dari 0', 'warning');
+      document.getElementById('btn-sc-add-item').onclick = () => {
+        const name = document.getElementById('sc-item-name').value.trim();
+        const price = Number(document.getElementById('sc-item-price').value || 0);
+        const qty = Math.max(1, Math.floor(Number(document.getElementById('sc-item-qty').value || 1)));
+
+        if (!name) {
+          showToast('Nama item wajib diisi', 'warning');
           return;
         }
-        calcItems.push({ id: 'ci_' + Date.now(), name, price, qty });
-        setStorage(DB_KEYS.SMART_CALC_ITEMS, calcItems);
-        state.calcCashPaid = calcItems.reduce((s, it) => s + (it.price * it.qty), 0);
-        showToast(`"${name}" ditambahkan ke Kalkulator Pintar`);
+        if (price <= 0) {
+          showToast('Harga satuan harus lebih dari 0', 'warning');
+          return;
+        }
+
+        const list = getStorage(DB_KEYS.SMART_CALC_ITEMS, []);
+        list.push({ name, price, qty });
+        setStorage(DB_KEYS.SMART_CALC_ITEMS, list);
+        state.calcCashPaid = 0;
+        showToast(`"${name}" ditambahkan ke nota kalkulator`);
         renderSmartCalculatorView();
       };
 
-      viewport.querySelectorAll('[data-calc-inc]').forEach(btn => {
-        btn.onclick = () => {
-          const i = Number(btn.dataset.calcInc);
-          calcItems[i].qty += 1;
-          setStorage(DB_KEYS.SMART_CALC_ITEMS, calcItems);
-          renderSmartCalculatorView();
-        };
-      });
-
-      viewport.querySelectorAll('[data-calc-dec]').forEach(btn => {
-        btn.onclick = () => {
-          const i = Number(btn.dataset.calcDec);
-          if (calcItems[i].qty > 1) calcItems[i].qty -= 1;
-          else calcItems.splice(i, 1);
-          setStorage(DB_KEYS.SMART_CALC_ITEMS, calcItems);
-          renderSmartCalculatorView();
-        };
-      });
-
-      viewport.querySelectorAll('[data-calc-del]').forEach(btn => {
-        btn.onclick = () => {
-          const i = Number(btn.dataset.calcDel);
-          calcItems.splice(i, 1);
-          setStorage(DB_KEYS.SMART_CALC_ITEMS, calcItems);
-          renderSmartCalculatorView();
-        };
-      });
-
-      const clearAllBtn = document.getElementById('btn-calc-clear-all');
+      const clearAllBtn = document.getElementById('btn-sc-clear-all');
       if (clearAllBtn) {
         clearAllBtn.onclick = () => {
           setStorage(DB_KEYS.SMART_CALC_ITEMS, []);
-          state.calcExpr = '';
-          state.calcResult = '0';
-          state.calcCustomer = '';
           state.calcCashPaid = 0;
-          showToast('Daftar Kalkulator Pintar dibersihkan');
+          showToast('Daftar item kalkulator dikosongkan', 'info');
           renderSmartCalculatorView();
         };
       }
 
-      const custInp = document.getElementById('calc-cust-input');
+      viewport.querySelectorAll('[data-sc-inc]').forEach(b => {
+        b.onclick = () => {
+          const list = getStorage(DB_KEYS.SMART_CALC_ITEMS, []);
+          const i = Number(b.dataset.scInc);
+          if (list[i]) {
+            list[i].qty += 1;
+            setStorage(DB_KEYS.SMART_CALC_ITEMS, list);
+            state.calcCashPaid = 0;
+            renderSmartCalculatorView();
+          }
+        };
+      });
+
+      viewport.querySelectorAll('[data-sc-dec]').forEach(b => {
+        b.onclick = () => {
+          const list = getStorage(DB_KEYS.SMART_CALC_ITEMS, []);
+          const i = Number(b.dataset.scDec);
+          if (list[i]) {
+            if (list[i].qty > 1) list[i].qty -= 1;
+            else list.splice(i, 1);
+            setStorage(DB_KEYS.SMART_CALC_ITEMS, list);
+            state.calcCashPaid = 0;
+            renderSmartCalculatorView();
+          }
+        };
+      });
+
+      viewport.querySelectorAll('[data-sc-del]').forEach(b => {
+        b.onclick = () => {
+          const list = getStorage(DB_KEYS.SMART_CALC_ITEMS, []);
+          list.splice(Number(b.dataset.scDel), 1);
+          setStorage(DB_KEYS.SMART_CALC_ITEMS, list);
+          state.calcCashPaid = 0;
+          renderSmartCalculatorView();
+        };
+      });
+
+      const custInp = document.getElementById('sc-customer-input');
       if (custInp) {
-        custInp.oninput = () => { state.calcCustomer = custInp.value; };
+        custInp.oninput = () => {
+          state.calcCustomer = custInp.value;
+        };
       }
 
-      const methodSel = document.getElementById('calc-method-select');
+      const methodSel = document.getElementById('sc-pay-method');
       if (methodSel) {
         methodSel.onchange = () => {
           state.calcPayMethod = methodSel.value;
+          if (state.calcPayMethod !== 'Cash') state.calcCashPaid = grandTotal;
           renderSmartCalculatorView();
         };
       }
 
-      const cashPaidInp = document.getElementById('calc-cash-paid');
+      const cashPaidInp = document.getElementById('sc-cash-paid');
       if (cashPaidInp) {
         cashPaidInp.oninput = () => {
           state.calcCashPaid = Number(cashPaidInp.value || 0);
         };
       }
 
-      const printCalcBtn = document.getElementById('btn-calc-print');
-      if (printCalcBtn) {
-        printCalcBtn.onclick = () => {
-          const tx = buildCalcReceiptTx();
-          const holder = document.getElementById('calc-hidden-print-area');
-          holder.innerHTML = buildThermalReceiptHTML(tx);
-          executeThermalPrint(tx);
-        };
+      const scPrintBtn = document.getElementById('btn-sc-print');
+      if (scPrintBtn) {
+        scPrintBtn.onclick = () => executeThermalPrint(buildSmartCalcTx());
       }
 
-      const dlCalcBtn = document.getElementById('btn-calc-download');
-      if (dlCalcBtn) {
-        dlCalcBtn.onclick = () => {
-          const tx = buildCalcReceiptTx();
-          downloadReceiptAsImage(tx);
-        };
+      const scDlBtn = document.getElementById('btn-sc-download');
+      if (scDlBtn) {
+        scDlBtn.onclick = () => downloadReceiptAsImage(buildSmartCalcTx());
       }
+    }
 
-      const prevCalcBtn = document.getElementById('btn-calc-preview');
-      if (prevCalcBtn) {
-        prevCalcBtn.onclick = () => {
-          const tx = buildCalcReceiptTx();
-          openModal(`
-            <div style="display:flex;flex-direction:column;align-items:center;">
-              ${buildThermalReceiptHTML(tx)}
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:14px;">
-                <button type="button" class="btn-primary" id="modal-calc-print">${ICONS.printer} Cetak</button>
-                <button type="button" class="btn-secondary" id="modal-calc-dl">${ICONS.download} Download</button>
-              </div>
-              <button type="button" class="btn-secondary" id="modal-calc-close" style="width:100%;margin-top:8px;">Tutup</button>
+    function renderTablesView() {
+      const viewport = document.getElementById('main-viewport');
+      const totalTables = Number(getStorage(DB_KEYS.TOTAL_TABLES, 24));
+      const tableOrders = getStorage(DB_KEYS.TABLE_ORDERS, []);
+      const activeOrders = tableOrders.filter(o => !o.archived && Array.isArray(o.items) && o.items.length > 0);
+
+      let countLunas = 0;
+      let countSeparuh = 0;
+      let countBelum = 0;
+      activeOrders.forEach(o => {
+        const s = getTableBillingSummary(o);
+        if (s.status === 'lunas') countLunas++;
+        else if (s.status === 'separuh') countSeparuh++;
+        else countBelum++;
+      });
+
+      const seatsHtml = Array.from({ length: totalTables }, (_, i) => {
+        const tCode = String(i + 1).padStart(2, '0');
+        const order = activeOrders.find(o => o.tableNumber === tCode);
+        const summary = getTableBillingSummary(order);
+        const statusCls = `status-${summary.status}`;
+        const centerText = order ? formatRupiah(summary.unpaidBill > 0 ? summary.unpaidBill : summary.totalBill) : 'Pesan';
+        const tagText = order ? `${summary.label}${order.customerName ? ` • ${order.customerName}` : ''}` : 'Kosong';
+
+        return `
+          <div class="seat-box ${statusCls}" data-seat-table="${tCode}">
+            <div class="seat-number">Meja ${tCode}</div>
+            <div class="seat-center-cta">${escapeHtml(centerText)}</div>
+            <div class="seat-status-tag" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(tagText)}</div>
+          </div>
+        `;
+      }).join('');
+
+      viewport.innerHTML = `
+        <div class="flow-container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Status Meja & Tagihan</h2>
+              <p class="section-subtitle">Pantau meja aktif, bayar per orang, atau gabung pesanan meja</p>
             </div>
-          `);
-          document.getElementById('modal-calc-print').onclick = () => executeThermalPrint(tx);
-          document.getElementById('modal-calc-dl').onclick = () => downloadReceiptAsImage(tx);
-          document.getElementById('modal-calc-close').onclick = closeModal;
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="btn-secondary" id="btn-cfg-table-count" style="padding:9px 12px;font-size:0.8rem;">Jumlah Meja: ${totalTables}</button>
+            </div>
+          </div>
+
+          <div class="cinema-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Lunas (${countLunas})</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span> Separuh Lunas (${countSeparuh})</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f43f5e;"></span> Belum Lunas (${countBelum})</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span> Kosong</span>
+          </div>
+
+          <div class="cinema-grid">
+            ${seatsHtml}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-cfg-table-count').onclick = () => {
+        openModal(`
+          <div>
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Atur Jumlah Meja</h3>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Tentukan total nomor meja yang tersedia di kafe Anda (1 - 60).</p>
+            <div class="form-group">
+              <label class="form-label">Total Meja</label>
+              <input type="number" id="input-total-tables" class="form-control" min="1" max="60" value="${totalTables}">
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+              <button type="button" class="btn-secondary" id="btn-cancel-tbl-cnt">Batal</button>
+              <button type="button" class="btn-primary" id="btn-save-tbl-cnt">Simpan</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('btn-cancel-tbl-cnt').onclick = closeModal;
+        document.getElementById('btn-save-tbl-cnt').onclick = () => {
+          const val = Math.max(1, Math.min(60, Number(document.getElementById('input-total-tables').value || 24)));
+          setStorage(DB_KEYS.TOTAL_TABLES, val);
+          closeModal();
+          showToast(`Jumlah meja diatur menjadi ${val} meja`);
+          renderTablesView();
+        };
+      };
+
+      viewport.querySelectorAll('[data-seat-table]').forEach(box => {
+        box.onclick = () => {
+          const tCode = box.dataset.seatTable;
+          const order = getActiveOccupiedTable(tCode);
+          if (!order) {
+            state.orderType = 'Makan di Tempat';
+            state.tableNumber = tCode;
+            state.joinExistingTable = false;
+            state.activeView = 'pos';
+            state.posStep = 'Makanan';
+            showToast(`Membuat pesanan baru untuk Meja ${tCode}`, 'info');
+            renderApp();
+          } else {
+            openTableDetailModal(tCode);
+          }
+        };
+      });
+    }
+
+    function openTableDetailModal(tCode) {
+      const tableOrders = getStorage(DB_KEYS.TABLE_ORDERS, []);
+      const order = tableOrders.find(o => o.tableNumber === tCode && !o.archived);
+      if (!order) {
+        renderTablesView();
+        return;
+      }
+
+      const summary = getTableBillingSummary(order);
+      const itemsHtml = order.items.map((it, idx) => {
+        const q = Number(it.qty || 0);
+        const pq = Math.min(q, Number(it.paidQty || 0));
+        const rem = q - pq;
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px dashed var(--border-color);">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:800;font-size:0.86rem;">${escapeHtml(it.name)} (${q}x)</div>
+              <div style="font-size:0.74rem;color:var(--text-secondary);">
+                ${formatRupiah(it.price)} • Lunas: <strong>${pq}</strong> | Sisa: <strong style="color:${rem > 0 ? 'var(--danger)' : 'var(--brand-primary)'};">${rem}</strong>
+              </div>
+              ${it.note ? `<div style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(it.note)}</div>` : ''}
+            </div>
+            ${rem > 0 ? `
+              <button type="button" class="btn-primary" data-pay-item-idx="${idx}" style="padding:7px 10px;font-size:0.75rem;white-space:nowrap;">
+                Bayar 1 (${formatRupiah(it.price)})
+              </button>
+            ` : `<span style="font-size:0.74rem;font-weight:800;color:var(--brand-primary);">LUNAS</span>`}
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:800;">Meja ${escapeHtml(tCode)}</h3>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">${escapeHtml(order.customerName || '')} • ${escapeHtml(summary.label)}</div>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-tbl-add-order" style="padding:8px 11px;font-size:0.78rem;">${ICONS.plus} Tambah Menu</button>
+          </div>
+
+          <div style="max-height:44vh;overflow-y:auto;padding:4px 0;">
+            ${itemsHtml}
+          </div>
+
+          <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-color);font-size:0.82rem;">
+            <div style="display:flex;justify-content:space-between;"><span>Total Tagihan Meja:</span><strong>${formatRupiah(summary.totalBill)}</strong></div>
+            <div style="display:flex;justify-content:space-between;color:var(--brand-primary);margin-top:3px;"><span>Sudah Dibayar:</span><strong>${formatRupiah(summary.paidBill)}</strong></div>
+            <div style="display:flex;justify-content:space-between;color:var(--danger);margin-top:3px;font-size:0.92rem;"><span>Sisa Belum Lunas:</span><strong>${formatRupiah(summary.unpaidBill)}</strong></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+            ${summary.unpaidBill > 0 ? `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <select id="tbl-settle-method" class="form-control">
+                  <option value="Cash">Cash</option>
+                  <option value="Transfer (TF)">Transfer (TF)</option>
+                  <option value="QRIS">QRIS</option>
+                </select>
+                <button type="button" class="btn-primary" id="btn-tbl-pay-all">Lunasi Sisa (${formatRupiah(summary.unpaidBill)})</button>
+              </div>
+            ` : `
+              <button type="button" class="btn-primary" id="btn-tbl-clear-finish" style="width:100%;">
+                ${ICONS.checkCircle} Kosongkan Meja (Pelanggan Selesai)
+              </button>
+            `}
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-danger" id="btn-tbl-cancel-force" style="flex:1;">Hapus Meja</button>
+              <button type="button" class="btn-secondary" id="btn-tbl-close-modal" style="flex:1;">Tutup</button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('btn-tbl-close-modal').onclick = closeModal;
+
+      document.getElementById('btn-tbl-add-order').onclick = () => {
+        closeModal();
+        state.orderType = 'Makan di Tempat';
+        state.tableNumber = tCode;
+        state.joinExistingTable = true;
+        state.activeView = 'pos';
+        state.posStep = 'Makanan';
+        showToast(`Menambah pesanan ke Meja ${tCode}`, 'info');
+        renderApp();
+      };
+
+      document.querySelectorAll('[data-pay-item-idx]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.payItemIdx);
+          const allTbl = getStorage(DB_KEYS.TABLE_ORDERS, []);
+          const target = allTbl.find(o => o.tableNumber === tCode && !o.archived);
+          if (!target || !target.items[idx]) return;
+          const item = target.items[idx];
+          if (item.paidQty >= item.qty) return;
+
+          const methodEl = document.getElementById('tbl-settle-method');
+          const payMethod = methodEl ? methodEl.value : 'Cash';
+          item.paidQty += 1;
+
+          recordPartialOrFullTableTx(tCode, target.customerName, [{
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty: 1,
+            note: item.note || ''
+          }], payMethod);
+
+          setStorage(DB_KEYS.TABLE_ORDERS, allTbl);
+          writeBackupToLinkedFolder(true);
+          showToast(`1x ${item.name} dibayar (${payMethod})`);
+          openTableDetailModal(tCode);
+          renderTablesView();
+        };
+      });
+
+      const payAllBtn = document.getElementById('btn-tbl-pay-all');
+      if (payAllBtn) {
+        payAllBtn.onclick = () => {
+          const allTbl = getStorage(DB_KEYS.TABLE_ORDERS, []);
+          const target = allTbl.find(o => o.tableNumber === tCode && !o.archived);
+          if (!target) return;
+          const methodEl = document.getElementById('tbl-settle-method');
+          const payMethod = methodEl ? methodEl.value : 'Cash';
+          const unpaidItems = [];
+
+          target.items.forEach(it => {
+            const rem = Number(it.qty || 0) - Number(it.paidQty || 0);
+            if (rem > 0) {
+              unpaidItems.push({
+                id: it.id,
+                name: it.name,
+                price: Number(it.price),
+                qty: rem,
+                note: it.note || ''
+              });
+              it.paidQty = Number(it.qty);
+            }
+          });
+
+          if (unpaidItems.length > 0) {
+            const tx = recordPartialOrFullTableTx(tCode, target.customerName, unpaidItems, payMethod);
+            state.lastTransaction = tx;
+          }
+
+          setStorage(DB_KEYS.TABLE_ORDERS, allTbl);
+          writeBackupToLinkedFolder(true);
+          closeModal();
+          showToast(`Tagihan Meja ${tCode} lunas seluruhnya!`);
+          renderTablesView();
         };
       }
+
+      const clearFinishBtn = document.getElementById('btn-tbl-clear-finish');
+      if (clearFinishBtn) {
+        clearFinishBtn.onclick = () => {
+          const allTbl = getStorage(DB_KEYS.TABLE_ORDERS, []).filter(o => o.tableNumber !== tCode);
+          setStorage(DB_KEYS.TABLE_ORDERS, allTbl);
+          writeBackupToLinkedFolder(true);
+          closeModal();
+          showToast(`Meja ${tCode} kini kosong & siap digunakan`);
+          renderTablesView();
+        };
+      }
+
+      document.getElementById('btn-tbl-cancel-force').onclick = () => {
+        showConfirmModal('Kosongkan Paksa Meja?', `Semua data tagihan aktif pada Meja ${tCode} akan dihapus.`, () => {
+          const allTbl = getStorage(DB_KEYS.TABLE_ORDERS, []).filter(o => o.tableNumber !== tCode);
+          setStorage(DB_KEYS.TABLE_ORDERS, allTbl);
+          writeBackupToLinkedFolder(true);
+          showToast(`Meja ${tCode} dikosongkan`);
+          renderTablesView();
+        }, 'Kosongkan', true);
+      };
+    }
+
+    function recordPartialOrFullTableTx(tableNum, customerName, items, paymentMethod) {
+      const counter = Number(getStorage(DB_KEYS.RECEIPT_COUNTER, 1001));
+      const now = new Date();
+      const dtInfo = formatDateTimePro(now);
+      const receiptNo = `KJ-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${counter}`;
+      const total = items.reduce((s, i) => s + Number(i.price) * Number(i.qty), 0);
+
+      const tx = {
+        id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 100),
+        receiptNo,
+        timestamp: now.toISOString(),
+        dayName: dtInfo.dayName,
+        dateStr: dtInfo.dateStr,
+        timeStr: dtInfo.timeStr,
+        fullDateTime: dtInfo.fullStr,
+        orderType: 'Makan di Tempat',
+        orderDetail: `Meja ${tableNum}${customerName ? ` (${customerName})` : ''}`,
+        tableNumber: tableNum,
+        queueNumber: '',
+        customerName: customerName || '',
+        items,
+        total,
+        paymentMethod,
+        paidAmount: total,
+        changeAmount: 0
+      };
+
+      const allTx = getStorage(DB_KEYS.TRANSACTIONS, []);
+      allTx.unshift(tx);
+      setStorage(DB_KEYS.TRANSACTIONS, allTx);
+      setStorage(DB_KEYS.RECEIPT_COUNTER, counter + 1);
+      return tx;
+    }
+
+    function renderCashierLockView() {
+      const viewport = document.getElementById('main-viewport');
+      const cfg = getStorage(DB_KEYS.SCHEDULE_LOCK_CFG, DEFAULT_SCHEDULE_LOCK_CFG);
+
+      if (!state.cashierLockUnlocked) {
+        viewport.innerHTML = `
+          <div class="flow-container">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Kunci Kasir (Jam Operasional)</h2>
+                <p class="section-subtitle">Atur jadwal otomatis buka & tutup aplikasi kasir</p>
+              </div>
+            </div>
+
+            <div class="card-panel" style="text-align:center;padding:28px 18px;">
+              <div style="width:52px;height:52px;border-radius:16px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                ${ICONS.lock}
+              </div>
+              <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Area Khusus Pemilik / Admin</h3>
+              <p style="font-size:0.82rem;color:var(--text-secondary);max-width:340px;margin:0 auto 16px;">
+                Status saat ini: <strong>${cfg.enabled ? `Aktif (${cfg.openTime} – ${cfg.closeTime} WIB)` : 'Nonaktif'}</strong>.<br>
+                Verifikasi PIN Admin 6 digit untuk mengubah jadwal operasi kasir.
+              </p>
+              <button type="button" class="btn-primary" id="btn-unlock-cashier-lock-cfg">
+                ${ICONS.shield} <span>Verifikasi PIN Admin 6 Digit</span>
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('btn-unlock-cashier-lock-cfg').onclick = () => {
+          promptAdminPin6Action(
+            'Akses Pengaturan Kunci Kasir',
+            'Masukkan PIN Admin 6 digit untuk mengatur jam operasional kasir.',
+            () => {
+              state.cashierLockUnlocked = true;
+              renderCashierLockView();
+            }
+          );
+        };
+        return;
+      }
+
+      viewport.innerHTML = `
+        <div class="flow-container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Pengaturan Kunci Kasir</h2>
+              <p class="section-subtitle">Aplikasi otomatis terkunci di luar jam operasional yang ditentukan</p>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:800;font-size:0.92rem;">Aktifkan Kunci Jam Operasional</div>
+                <div style="font-size:0.76rem;color:var(--text-secondary);">Di luar jam buka, hanya Admin (PIN 6 digit) yang bisa masuk.</div>
+              </div>
+              <button type="button" class="toggle-pill ${cfg.enabled ? 'on' : ''}" id="toggle-schedule-lock"></button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group">
+                <label class="form-label">Jam Buka Kasir</label>
+                <input type="time" id="input-open-time" class="form-control" style="font-weight:800;font-family:var(--font-mono);" value="${escapeHtml(cfg.openTime)}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Jam Kunci / Tutup Kasir</label>
+                <input type="time" id="input-close-time" class="form-control" style="font-weight:800;font-family:var(--font-mono);" value="${escapeHtml(cfg.closeTime)}">
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary" id="btn-save-schedule-lock" style="width:100%;margin-top:6px;">
+              Simpan Jadwal Kunci Kasir
+            </button>
+          </div>
+        </div>
+      `;
+
+      let enabledDraft = Boolean(cfg.enabled);
+      const toggleBtn = document.getElementById('toggle-schedule-lock');
+      toggleBtn.onclick = () => {
+        enabledDraft = !enabledDraft;
+        toggleBtn.classList.toggle('on', enabledDraft);
+      };
+
+      document.getElementById('btn-save-schedule-lock').onclick = () => {
+        const nextCfg = {
+          enabled: enabledDraft,
+          openTime: document.getElementById('input-open-time').value || '08:00',
+          closeTime: document.getElementById('input-close-time').value || '22:00'
+        };
+        setStorage(DB_KEYS.SCHEDULE_LOCK_CFG, nextCfg);
+        writeBackupToLinkedFolder(true);
+        showToast(nextCfg.enabled
+          ? `Kunci Kasir aktif (${nextCfg.openTime} – ${nextCfg.closeTime} WIB)`
+          : 'Kunci Kasir dinonaktifkan');
+        enforceScheduleLockIfNeeded();
+      };
+    }
+
+    function renderPrinterView() {
+      const viewport = document.getElementById('main-viewport');
+      const cfg = getStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG);
+
+      viewport.innerHTML = `
+        <div class="flow-container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Printer Thermal 58mm</h2>
+              <p class="section-subtitle">Konfigurasi koneksi printer kasir Bluetooth / USB / Wi-Fi</p>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:800;font-size:0.92rem;">Status Koneksi Printer</div>
+                <div style="font-size:0.76rem;color:var(--text-secondary);">Tampilkan indikator kesiapan printer pada bilah atas kasir</div>
+              </div>
+              <button type="button" class="toggle-pill ${cfg.connected ? 'on' : ''}" id="toggle-printer-conn"></button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nama / Model Printer Thermal</label>
+              <input type="text" id="pr-model" class="form-control" value="${escapeHtml(cfg.model)}" placeholder="Contoh: Kassen BTP-290 UBT 58mm">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Mode Pencetakan Struk</label>
+              <select id="pr-mode" class="form-control">
+                <option value="browser" ${cfg.mode === 'browser' ? 'selected' : ''}>Standar Browser / Bluetooth Print Service (58mm)</option>
+                <option value="rawbt" ${cfg.mode === 'rawbt' ? 'selected' : ''}>Android RawBT ESC/POS Direct</option>
+                <option value="wifi" ${cfg.mode === 'wifi' ? 'selected' : ''}>LAN / Wi-Fi Thermal IP (Port 9100)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Alamat IP Printer (Khusus Mode LAN/Wi-Fi)</label>
+              <input type="text" id="pr-ip" class="form-control" value="${escapeHtml(cfg.ipAddress)}" placeholder="192.168.1.100">
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+              <button type="button" class="btn-secondary" id="btn-test-print">${ICONS.printer} Tes Cetak Struk</button>
+              <button type="button" class="btn-primary" id="btn-save-printer">Simpan Printer</button>
+            </div>
+          </div>
+          <div id="printer-test-holder" class="hidden"></div>
+        </div>
+      `;
+
+      let connDraft = Boolean(cfg.connected);
+      const toggleEl = document.getElementById('toggle-printer-conn');
+      toggleEl.onclick = () => {
+        connDraft = !connDraft;
+        toggleEl.classList.toggle('on', connDraft);
+      };
+
+      document.getElementById('btn-save-printer').onclick = () => {
+        const updated = {
+          model: document.getElementById('pr-model').value.trim() || 'Thermal Printer 58mm',
+          connected: connDraft,
+          mode: document.getElementById('pr-mode').value,
+          ipAddress: document.getElementById('pr-ip').value.trim() || '192.168.1.100'
+        };
+        setStorage(DB_KEYS.PRINTER_CFG, updated);
+        syncPrinterStatusBadge();
+        showToast('Pengaturan printer berhasil disimpan');
+      };
+
+      document.getElementById('btn-test-print').onclick = () => {
+        const now = new Date();
+        const dt = formatDateTimePro(now);
+        const testTx = {
+          receiptNo: 'TEST-58MM',
+          timestamp: now.toISOString(),
+          dayName: dt.dayName,
+          dateStr: dt.dateStr,
+          timeStr: dt.timeStr,
+          fullDateTime: dt.fullStr,
+          orderType: 'Tes Printer',
+          orderDetail: '58mm Thermal Check',
+          items: [{ name: 'Tes Koneksi Struk 58mm', qty: 1, price: 10000, note: 'OK' }],
+          total: 10000,
+          paymentMethod: 'Cash',
+          paidAmount: 10000,
+          changeAmount: 0
+        };
+        document.getElementById('printer-test-holder').innerHTML = buildThermalReceiptHTML(testTx);
+        executeThermalPrint(testTx);
+      };
+    }
+
+    function compressImageToDataUrl(file, maxSize = 480, quality = 0.82, keepTransparency = false) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w > h) {
+                h = Math.round((h * maxSize) / w);
+                w = maxSize;
+              } else {
+                w = Math.round((w * maxSize) / h);
+                h = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const isPngOrWebp = file.type === 'image/png' || file.type === 'image/webp';
+            if (keepTransparency && isPngOrWebp) {
+              resolve(canvas.toDataURL('image/png'));
+            } else {
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            }
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderMenuManagerView() {
+      const viewport = document.getElementById('main-viewport');
+      const allMenus = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
+
+      const groups = [
+        { title: '1. Daftar Menu Makanan', items: allMenus.filter(m => m.category === 'Makanan') },
+        { title: '2. Daftar Menu Minuman', items: allMenus.filter(m => m.category === 'Minuman') },
+        { title: '3. Daftar Menu Snack & Lainnya', items: allMenus.filter(m => m.category === 'Snack' || m.category === 'Lainnya') }
+      ];
+
+      const renderGroupSection = (grp) => {
+        const listHtml = grp.items.length === 0
+          ? `<div style="padding:14px;text-align:center;color:var(--text-muted);font-size:0.8rem;">Belum ada item pada kategori ini.</div>`
+          : grp.items.map(m => {
+            const fb = getMenuPlaceholderSvg(m.name);
+            const src = m.image && m.image.trim() ? m.image.trim() : fb;
+            const isSoldOut = Boolean(m.soldOut);
+            return `
+              <div class="admin-list-item" style="${isSoldOut ? 'opacity:0.75;background:var(--bg-elevated);' : ''}">
+                <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                  <img src="${escapeHtml(src)}" data-fb="${escapeHtml(fb)}" class="mgr-menu-thumb" alt="${escapeHtml(m.name)}" style="width:48px;height:48px;border-radius:11px;object-fit:cover;flex-shrink:0;${isSoldOut ? 'filter:grayscale(100%);' : ''}">
+                  <div style="min-width:0;">
+                    <div style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.name)}</div>
+                    <div style="font-size:0.78rem;color:var(--brand-primary);font-weight:700;">${formatRupiah(m.price)}</div>
+                    <div style="margin-top:3px;">
+                      <span style="font-size:0.68rem;font-weight:800;padding:2px 7px;border-radius:999px;background:${isSoldOut ? 'var(--danger-soft)' : 'var(--brand-primary-soft)'};color:${isSoldOut ? 'var(--danger)' : '#065f46'};">
+                        ${isSoldOut ? 'KOSONG / HABIS' : 'TERSEDIA'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <button type="button" class="btn-secondary" data-toggle-soldout="${m.id}" style="padding:7px 10px;font-size:0.74rem;">
+                    ${isSoldOut ? 'Aktifkan' : 'Kosong'}
+                  </button>
+                  <button type="button" class="icon-btn" data-edit-menu="${m.id}" style="width:34px;height:34px;" title="Edit Menu">${ICONS.edit}</button>
+                  <button type="button" class="icon-btn" data-del-menu="${m.id}" style="width:34px;height:34px;color:var(--danger);" title="Hapus Menu">${ICONS.trash}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+        return `
+          <div class="card-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-weight:800;font-size:0.94rem;">${escapeHtml(grp.title)}</span>
+              <span style="font-size:0.74rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-color);">${grp.items.length} Menu</span>
+            </div>
+            <div>${listHtml}</div>
+          </div>
+        `;
+      };
+
+      viewport.innerHTML = `
+        <div class="flow-container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Manajemen Menu & Gambar</h2>
+              <p class="section-subtitle">Atur daftar Makanan, Minuman, Snack, foto produk, & stok habis</p>
+            </div>
+            <button type="button" class="btn-primary" id="btn-add-new-menu">${ICONS.plus} Tambah Menu</button>
+          </div>
+
+          ${groups.map(renderGroupSection).join('')}
+        </div>
+      `;
+
+      viewport.querySelectorAll('.mgr-menu-thumb').forEach(img => {
+        img.onerror = () => {
+          if (img.dataset.fb && img.src !== img.dataset.fb) {
+            img.onerror = null;
+            img.src = img.dataset.fb;
+          }
+        };
+      });
+
+      document.getElementById('btn-add-new-menu').onclick = () => openMenuFormModal(null);
+
+      viewport.querySelectorAll('[data-toggle-soldout]').forEach(btn => {
+        btn.onclick = () => {
+          const menus = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
+          const target = menus.find(m => m.id === btn.dataset.toggleSoldout);
+          if (!target) return;
+          target.soldOut = !target.soldOut;
+          setStorage(DB_KEYS.MENUS, menus);
+          writeBackupToLinkedFolder(true);
+          showToast(target.soldOut ? `"${target.name}" ditandai KOSONG` : `"${target.name}" kembali TERSEDIA`, target.soldOut ? 'warning' : 'success');
+          renderMenuManagerView();
+        };
+      });
+
+      viewport.querySelectorAll('[data-edit-menu]').forEach(btn => {
+        btn.onclick = () => {
+          const m = allMenus.find(x => x.id === btn.dataset.editMenu);
+          if (m) openMenuFormModal(m);
+        };
+      });
+
+      viewport.querySelectorAll('[data-del-menu]').forEach(btn => {
+        btn.onclick = () => {
+          const m = allMenus.find(x => x.id === btn.dataset.delMenu);
+          if (!m) return;
+          showConfirmModal('Hapus Menu?', `Menu "${m.name}" akan dihapus dari daftar kasir.`, () => {
+            const updated = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS).filter(x => x.id !== m.id);
+            setStorage(DB_KEYS.MENUS, updated);
+            writeBackupToLinkedFolder(true);
+            showToast('Menu berhasil dihapus');
+            renderMenuManagerView();
+          }, 'Hapus', true);
+        };
+      });
+    }
+
+    function openMenuFormModal(menuObj) {
+      const isEdit = Boolean(menuObj);
+      let draftImg = menuObj ? (menuObj.image || '') : '';
+      let soldOutDraft = menuObj ? Boolean(menuObj.soldOut) : false;
+
+      openModal(`
+        <div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:12px;">${isEdit ? 'Edit Menu' : 'Tambah Menu Baru'}</h3>
+
+          <div class="form-group">
+            <label class="form-label">Nama Menu</label>
+            <input type="text" id="mf-name" class="form-control" value="${escapeHtml(menuObj ? menuObj.name : '')}" placeholder="Contoh: Kopi Susu Gula Aren">
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label class="form-label">Kategori</label>
+              <select id="mf-category" class="form-control">
+                <option value="Makanan" ${menuObj && menuObj.category === 'Makanan' ? 'selected' : ''}>Makanan</option>
+                <option value="Minuman" ${menuObj && menuObj.category === 'Minuman' ? 'selected' : ''}>Minuman</option>
+                <option value="Snack" ${menuObj && (menuObj.category === 'Snack' || menuObj.category === 'Lainnya') ? 'selected' : ''}>Snack</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Harga Jual (Rp)</label>
+              <input type="number" id="mf-price" class="form-control" inputmode="numeric" value="${menuObj ? menuObj.price : ''}" placeholder="15000">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Harga Coret / Sebelum Diskon (Opsional)</label>
+            <input type="number" id="mf-orig-price" class="form-control" inputmode="numeric" value="${menuObj && menuObj.originalPrice ? menuObj.originalPrice : ''}" placeholder="0">
+          </div>
+
+          <div class="switch-row" style="margin-bottom:12px;">
+            <div>
+              <div style="font-weight:800;font-size:0.84rem;">Tandai Menu Kosong / Habis</div>
+              <div style="font-size:0.72rem;color:var(--text-secondary);">Kartu menu menjadi abu-abu & tidak bisa dipesan</div>
+            </div>
+            <button type="button" class="toggle-pill ${soldOutDraft ? 'on' : ''}" id="mf-soldout-toggle"></button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Foto Menu (Unggah dari Galeri atau Path/URL)</label>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+              <label class="btn-secondary" style="cursor:pointer;font-size:0.8rem;">
+                ${ICONS.upload} <span>Pilih Gambar</span>
+                <input type="file" id="mf-file-input" accept="image/*" class="hidden">
+              </label>
+              <span id="mf-img-status" style="font-size:0.75rem;color:var(--text-secondary);">${draftImg ? 'Gambar siap' : 'Belum ada foto'}</span>
+            </div>
+            <input type="text" id="mf-img-url" class="form-control" value="${escapeHtml(draftImg.startsWith('data:') ? '' : draftImg)}" placeholder="Atau masukkan path/URL (misal: assets/kopi.jpg)">
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+            <button type="button" class="btn-secondary" id="btn-mf-cancel">Batal</button>
+            <button type="button" class="btn-primary" id="btn-mf-save">Simpan Menu</button>
+          </div>
+        </div>
+      `);
+
+      const soBtn = document.getElementById('mf-soldout-toggle');
+      soBtn.onclick = () => {
+        soldOutDraft = !soldOutDraft;
+        soBtn.classList.toggle('on', soldOutDraft);
+      };
+
+      document.getElementById('mf-file-input').onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          draftImg = await compressImageToDataUrl(f, 420, 0.8, false);
+          document.getElementById('mf-img-status').textContent = 'Foto berhasil dikompres & dimuat';
+          showToast('Foto menu siap disimpan');
+        } catch (err) {
+          showToast('Gagal memproses foto menu', 'error');
+        }
+      };
+
+      document.getElementById('btn-mf-cancel').onclick = closeModal;
+
+      document.getElementById('btn-mf-save').onclick = () => {
+        const name = document.getElementById('mf-name').value.trim();
+        const category = document.getElementById('mf-category').value;
+        const price = Number(document.getElementById('mf-price').value || 0);
+        const originalPrice = Number(document.getElementById('mf-orig-price').value || 0);
+        const urlInput = document.getElementById('mf-img-url').value.trim();
+
+        if (!name) {
+          showToast('Nama menu wajib diisi', 'warning');
+          return;
+        }
+        if (price <= 0) {
+          showToast('Harga jual harus lebih dari 0', 'warning');
+          return;
+        }
+
+        const finalImg = urlInput || draftImg;
+        const menus = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
+
+        if (isEdit) {
+          const idx = menus.findIndex(x => x.id === menuObj.id);
+          if (idx !== -1) {
+            menus[idx] = {
+              ...menus[idx],
+              name,
+              category,
+              price,
+              originalPrice,
+              image: finalImg,
+              soldOut: soldOutDraft
+            };
+          }
+        } else {
+          menus.push({
+            id: 'menu_' + Date.now(),
+            name,
+            category,
+            price,
+            originalPrice,
+            image: finalImg,
+            githubAssetPath: finalImg,
+            soldOut: soldOutDraft
+          });
+        }
+
+        setStorage(DB_KEYS.MENUS, menus);
+        writeBackupToLinkedFolder(true);
+        closeModal();
+        showToast(isEdit ? 'Menu berhasil diperbarui' : 'Menu baru berhasil ditambahkan');
+        renderMenuManagerView();
+      };
     }
 
     function renderReceiptEditorView() {
