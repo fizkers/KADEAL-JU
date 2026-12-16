@@ -547,12 +547,45 @@
       box-shadow: 0 6px 18px rgba(5, 150, 105, 0.16);
     }
 
-    .menu-img-wrap {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #e2e8f0;
-      position: relative;
-      overflow: hidden;
+    .menu-card.sold-out {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      opacity: 0.78;
+    }
+
+    .menu-card.sold-out .menu-img-wrap img {
+      filter: grayscale(100%) contrast(0.92);
+      opacity: 0.65;
+    }
+
+    .menu-card.sold-out .menu-name,
+    .menu-card.sold-out .menu-price {
+      color: #64748b;
+    }
+
+    .sold-out-badge {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: fit-content;
+      height: fit-content;
+      background: rgba(15, 23, 42, 0.84);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      z-index: 3;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #cbd5e1;
+      color: #64748b;
     }
 
     .menu-img-wrap img {
@@ -1424,15 +1457,47 @@
     .toast-item {
       background: #0f172a;
       color: #fff;
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 0.85rem;
+      padding: 13px 15px;
+      border-radius: 16px;
+      font-size: 0.84rem;
       font-weight: 600;
-      box-shadow: var(--shadow-lg);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      animation: slideDown 0.25s ease;
+    }
+
+    .toast-icon-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      animation: slideDown 0.25s ease;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .toast-item.error {
+      background: #9f1239;
+      border-color: #fda4af;
+    }
+
+    .toast-item.warning {
+      background: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .toast-item.success {
+      background: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .toast-item.info {
+      background: #1e293b;
+      border-color: #93c5fd;
     }
 
     .toast-item.error {
@@ -1558,7 +1623,12 @@
         <svg class="svg-icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <div class="brand-info">
-        <div class="brand-name" id="header-store-name">KADEAL JU</div>
+        <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+          <div class="brand-name" id="header-store-name">KADEAL JU</div>
+          <button type="button" id="btn-quick-edit-store" title="Ubah Nama Toko" style="border:none;background:transparent;color:var(--text-secondary);cursor:pointer;padding:2px;display:inline-flex;align-items:center;flex-shrink:0;">
+            <svg class="svg-icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+        </div>
         <div id="printer-status-badge" class="printer-pill connected">
           <span class="status-dot"></span>
           <span id="printer-status-text">Printer Siap</span>
@@ -1685,29 +1755,32 @@
       lock: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
       whatsapp: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
       shield: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-      users: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      clock: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      warningTriangle: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      infoCircle: '<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
       xCircle: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
-      folder: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
-      clock: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+      users: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      folder: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
     };
 
     const DEFAULT_MENUS = [
-      { id: 'm1', name: 'Nasi Goreng Spesial Kadeal', price: 22000, originalPrice: 25000, category: 'Makanan', image: 'assets/nasgor.jpg', githubAssetPath: 'assets/nasgor.jpg' },
-      { id: 'm2', name: 'Mie Goreng Jawa Pedas', price: 20000, originalPrice: 0, category: 'Makanan', image: 'assets/miegoreng.jpg', githubAssetPath: 'assets/miegoreng.jpg' },
-      { id: 'm3', name: 'Ayam Geprek Sambal Matah', price: 23000, originalPrice: 27000, category: 'Makanan', image: 'assets/geprek.jpg', githubAssetPath: 'assets/geprek.jpg' },
-      { id: 'm4', name: 'Rice Bowl Chicken Teriyaki', price: 24000, originalPrice: 0, category: 'Makanan', image: 'assets/teriyaki.jpg', githubAssetPath: 'assets/teriyaki.jpg' },
-      { id: 'd1', name: 'Kopi Susu Gula Aren Kadeal', price: 16000, originalPrice: 18000, category: 'Minuman', image: 'assets/kopisusu.jpg', githubAssetPath: 'assets/kopisusu.jpg' },
-      { id: 'd2', name: 'Matcha Latte Ice', price: 18000, originalPrice: 0, category: 'Minuman', image: 'assets/matcha.jpg', githubAssetPath: 'assets/matcha.jpg' },
-      { id: 'd3', name: 'Es Teh Tarik Cincau', price: 12000, originalPrice: 15000, category: 'Minuman', image: 'assets/tehtarik.jpg', githubAssetPath: 'assets/tehtarik.jpg' },
-      { id: 'd4', name: 'Americano Arabica Ice', price: 15000, originalPrice: 0, category: 'Minuman', image: 'assets/americano.jpg', githubAssetPath: 'assets/americano.jpg' },
-      { id: 's1', name: 'Kentang Goreng Original', price: 14000, originalPrice: 0, category: 'Snack', image: 'assets/kentang.jpg', githubAssetPath: 'assets/kentang.jpg' },
-      { id: 's2', name: 'Roti Bakar Coklat Keju', price: 16000, originalPrice: 19000, category: 'Snack', image: 'assets/rotibakar.jpg', githubAssetPath: 'assets/rotibakar.jpg' },
-      { id: 's3', name: 'Pisang Nugget Crispy', price: 15000, originalPrice: 0, category: 'Snack', image: 'assets/pisang.jpg', githubAssetPath: 'assets/pisang.jpg' },
-      { id: 's4', name: 'Dimsum Ayam Udang (4 Pcs)', price: 18000, originalPrice: 20000, category: 'Snack', image: 'assets/dimsum.jpg', githubAssetPath: 'assets/dimsum.jpg' }
+      { id: 'm1', name: 'Nasi Goreng Spesial Kadeal', price: 22000, originalPrice: 25000, category: 'Makanan', image: 'assets/nasgor.jpg', githubAssetPath: 'assets/nasgor.jpg', soldOut: false },
+      { id: 'm2', name: 'Mie Goreng Jawa Pedas', price: 20000, originalPrice: 0, category: 'Makanan', image: 'assets/miegoreng.jpg', githubAssetPath: 'assets/miegoreng.jpg', soldOut: false },
+      { id: 'm3', name: 'Ayam Geprek Sambal Matah', price: 23000, originalPrice: 27000, category: 'Makanan', image: 'assets/geprek.jpg', githubAssetPath: 'assets/geprek.jpg', soldOut: false },
+      { id: 'm4', name: 'Rice Bowl Chicken Teriyaki', price: 24000, originalPrice: 0, category: 'Makanan', image: 'assets/teriyaki.jpg', githubAssetPath: 'assets/teriyaki.jpg', soldOut: false },
+      { id: 'd1', name: 'Kopi Susu Gula Aren Kadeal', price: 16000, originalPrice: 18000, category: 'Minuman', image: 'assets/kopisusu.jpg', githubAssetPath: 'assets/kopisusu.jpg', soldOut: false },
+      { id: 'd2', name: 'Matcha Latte Ice', price: 18000, originalPrice: 0, category: 'Minuman', image: 'assets/matcha.jpg', githubAssetPath: 'assets/matcha.jpg', soldOut: false },
+      { id: 'd3', name: 'Es Teh Tarik Cincau', price: 12000, originalPrice: 15000, category: 'Minuman', image: 'assets/tehtarik.jpg', githubAssetPath: 'assets/tehtarik.jpg', soldOut: false },
+      { id: 'd4', name: 'Americano Arabica Ice', price: 15000, originalPrice: 0, category: 'Minuman', image: 'assets/americano.jpg', githubAssetPath: 'assets/americano.jpg', soldOut: false },
+      { id: 's1', name: 'Kentang Goreng Original', price: 14000, originalPrice: 0, category: 'Snack', image: 'assets/kentang.jpg', githubAssetPath: 'assets/kentang.jpg', soldOut: false },
+      { id: 's2', name: 'Roti Bakar Coklat Keju', price: 16000, originalPrice: 19000, category: 'Snack', image: 'assets/rotibakar.jpg', githubAssetPath: 'assets/rotibakar.jpg', soldOut: false },
+      { id: 's3', name: 'Pisang Nugget Crispy', price: 15000, originalPrice: 0, category: 'Snack', image: 'assets/pisang.jpg', githubAssetPath: 'assets/pisang.jpg', soldOut: false },
+      { id: 's4', name: 'Dimsum Ayam Udang (4 Pcs)', price: 18000, originalPrice: 20000, category: 'Snack', image: 'assets/dimsum.jpg', githubAssetPath: 'assets/dimsum.jpg', soldOut: false }
     ];
 
     const DEFAULT_RECEIPT_CFG = {
       storeName: 'KADEAL JU CAFE',
+      logoDataUrl: '',
       address: 'Jl. Merdeka Raya No. 88',
       phone: '0812-3456-7890',
       headerMsg: 'Selamat Menikmati',
@@ -2047,6 +2120,10 @@
       const menus = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
       const menu = menus.find(m => m.id === menuId);
       if (!menu) return;
+      if (delta > 0 && menu.soldOut) {
+        showToast(`Menu "${menu.name}" sedang kosong / habis`, 'warning');
+        return;
+      }
 
       const idx = state.cart.findIndex(c => c.id === menuId);
       if (idx === -1 && delta > 0) {
@@ -2253,16 +2330,18 @@
       grid.innerHTML = filtered.map(menu => {
         const cartItem = getCartItem(menu.id);
         const qty = cartItem ? cartItem.qty : 0;
+        const isSoldOut = Boolean(menu.soldOut);
         const fallbackImg = getMenuPlaceholderSvg(menu.name);
         const origPrice = Number(menu.originalPrice || 0);
         const currPrice = Number(menu.price || 0);
-        const hasDiscount = origPrice > currPrice;
+        const hasDiscount = !isSoldOut && origPrice > currPrice;
         const discountPct = hasDiscount ? Math.round(((origPrice - currPrice) / origPrice) * 100) : 0;
         const imgSrc = menu.image && menu.image.trim() !== '' ? menu.image.trim() : fallbackImg;
 
         return `
-          <div class="menu-card ${qty > 0 ? 'selected' : ''}">
+          <div class="menu-card ${isSoldOut ? 'sold-out' : (qty > 0 ? 'selected' : '')}">
             <div class="menu-img-wrap">
+              ${isSoldOut ? `<div class="sold-out-badge">Kosong / Habis</div>` : ''}
               ${hasDiscount ? `<div class="discount-badge">DISKON ${discountPct}%</div>` : ''}
               ${qty > 0 ? `<div class="menu-qty-pill">${qty}x</div>` : ''}
               <img class="menu-card-img" src="${escapeHtml(imgSrc)}" data-fallback="${escapeHtml(fallbackImg)}" alt="${escapeHtml(menu.name)}" loading="lazy">
@@ -2272,13 +2351,13 @@
                 <div class="menu-name">${escapeHtml(menu.name)}</div>
                 <div class="menu-price-row">
                   ${hasDiscount ? `<span class="menu-price-old">${formatRupiah(origPrice)}</span>` : ''}
-                  <span class="menu-price">${formatRupiah(currPrice)}</span>
+                  <span class="menu-price">${isSoldOut ? 'Tidak Tersedia' : formatRupiah(currPrice)}</span>
                 </div>
               </div>
               <div class="qty-controls">
-                <button type="button" class="qty-btn minus" data-id="${menu.id}" data-delta="-1">−</button>
+                <button type="button" class="qty-btn minus" data-id="${menu.id}" data-delta="-1" ${qty === 0 && isSoldOut ? 'disabled' : ''}>−</button>
                 <span class="qty-val">${qty}</span>
-                <button type="button" class="qty-btn plus" data-id="${menu.id}" data-delta="1">+</button>
+                <button type="button" class="qty-btn plus" data-id="${menu.id}" data-delta="1" ${isSoldOut ? 'disabled' : ''}>+</button>
               </div>
             </div>
           </div>
@@ -2919,11 +2998,22 @@
 
       return `
         <div id="print-area" class="thermal-paper">
-          <div class="thermal-center">
-            <div class="thermal-bold" style="font-size:12px;">${escapeHtml(cfg.storeName)}</div>
-            ${cfg.address ? `<div style="font-size:9px;">${escapeHtml(cfg.address)}</div>` : ''}
-            ${cfg.phone ? `<div style="font-size:9px;">${escapeHtml(cfg.phone)}</div>` : ''}
-          </div>
+          ${cfg.logoDataUrl ? `
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+              <img src="${escapeHtml(cfg.logoDataUrl)}" alt="Logo" style="width:32px;height:32px;object-fit:contain;border-radius:4px;flex-shrink:0;filter:grayscale(100%) contrast(1.2);">
+              <div style="flex:1;min-width:0;text-align:left;">
+                <div class="thermal-bold" style="font-size:11.5px;line-height:1.15;">${escapeHtml(cfg.storeName)}</div>
+                ${cfg.address ? `<div style="font-size:8.5px;line-height:1.2;">${escapeHtml(cfg.address)}</div>` : ''}
+                ${cfg.phone ? `<div style="font-size:8.5px;line-height:1.2;">${escapeHtml(cfg.phone)}</div>` : ''}
+              </div>
+            </div>
+          ` : `
+            <div class="thermal-center">
+              <div class="thermal-bold" style="font-size:12px;">${escapeHtml(cfg.storeName)}</div>
+              ${cfg.address ? `<div style="font-size:9px;">${escapeHtml(cfg.address)}</div>` : ''}
+              ${cfg.phone ? `<div style="font-size:9px;">${escapeHtml(cfg.phone)}</div>` : ''}
+            </div>
+          `}
           <div class="thermal-divider"></div>
           <div style="font-size:9px;">No: <span class="thermal-bold">${escapeHtml(tx.receiptNo)}</span></div>
           <div style="font-size:9px;">${escapeHtml(dt.dayName ? `${dt.dayName}, ${dt.dateStr} ${dt.timeStr}` : `${tx.dateStr} ${tx.timeStr}`)}</div>
@@ -3884,28 +3974,60 @@
       const viewport = document.getElementById('main-viewport');
       const menus = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
 
-      const listHtml = menus.map(m => {
+      const categoryGroups = [
+        { key: 'Makanan', title: '1. Daftar Menu Makanan', icon: ICONS.utensils, filter: (m) => m.category === 'Makanan' },
+        { key: 'Minuman', title: '2. Daftar Menu Minuman', icon: ICONS.coffee, filter: (m) => m.category === 'Minuman' },
+        { key: 'Snack', title: '3. Daftar Menu Snack & Lainnya', icon: ICONS.cookie, filter: (m) => m.category === 'Snack' || m.category === 'Lainnya' }
+      ];
+
+      const renderMenuItemRow = (m) => {
         const fallback = getMenuPlaceholderSvg(m.name);
         const hasDiscount = Number(m.originalPrice || 0) > Number(m.price || 0);
+        const isSoldOut = Boolean(m.soldOut);
         const imgSrc = m.image && m.image.trim() !== '' ? m.image.trim() : fallback;
         return `
-          <div class="admin-list-item">
-            <img class="admin-menu-thumb" src="${escapeHtml(imgSrc)}" data-fallback="${escapeHtml(fallback)}" alt="${escapeHtml(m.name)}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;background:#e2e8f0;flex-shrink:0;">
+          <div class="admin-list-item" style="${isSoldOut ? 'background:#f1f5f9;border-color:#cbd5e1;' : ''}">
+            <img class="admin-menu-thumb" src="${escapeHtml(imgSrc)}" data-fallback="${escapeHtml(fallback)}" alt="${escapeHtml(m.name)}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;background:#e2e8f0;flex-shrink:0;${isSoldOut ? 'filter:grayscale(100%);opacity:0.65;' : ''}">
             <div style="flex:1;min-width:0;">
-              <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.name)}</div>
-              <div style="font-size:0.78rem;color:var(--text-secondary);">
-                ${escapeHtml(m.category)} • 
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-weight:700;font-size:0.9rem;color:${isSoldOut ? '#64748b' : 'var(--text-primary)'};">${escapeHtml(m.name)}</span>
+                <span style="font-size:0.66rem;font-weight:800;padding:2px 7px;border-radius:999px;background:${isSoldOut ? '#e2e8f0' : 'var(--brand-primary-soft)'};color:${isSoldOut ? '#475569' : '#065f46'};">
+                  ${isSoldOut ? 'KOSONG / HABIS' : 'TERSEDIA'}
+                </span>
+              </div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">
                 ${hasDiscount ? `<span style="text-decoration:line-through;color:var(--text-muted);">${formatRupiah(m.originalPrice)}</span> ` : ''}
-                <strong style="color:var(--brand-primary);">${formatRupiah(m.price)}</strong>
+                <strong style="color:${isSoldOut ? '#64748b' : 'var(--brand-primary)'};">${formatRupiah(m.price)}</strong>
               </div>
               <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 ${m.githubAssetPath ? escapeHtml(m.githubAssetPath) : (m.image && m.image.startsWith('data:') ? 'Tersimpan Offline (Lokal)' : escapeHtml(m.image || '-'))}
               </div>
             </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="icon-btn" data-edit-id="${m.id}" title="Edit">${ICONS.edit}</button>
-              <button type="button" class="icon-btn" data-del-id="${m.id}" title="Hapus" style="color:var(--danger);">${ICONS.trash}</button>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button type="button" class="btn-secondary" data-toggle-stock="${m.id}" title="Ubah Status Stok" style="padding:7px 9px;font-size:0.72rem;${isSoldOut ? 'border-color:var(--brand-primary);color:#065f46;' : 'color:#64748b;'}">
+                ${isSoldOut ? 'Aktifkan' : 'Kosong'}
+              </button>
+              <button type="button" class="icon-btn" data-edit-id="${m.id}" title="Edit" style="width:36px;height:36px;">${ICONS.edit}</button>
+              <button type="button" class="icon-btn" data-del-id="${m.id}" title="Hapus" style="width:36px;height:36px;color:var(--danger);">${ICONS.trash}</button>
             </div>
+          </div>
+        `;
+      };
+
+      const sectionsHtml = categoryGroups.map(grp => {
+        const groupItems = menus.filter(grp.filter);
+        return `
+          <div class="card-panel" style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border-color);">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:0.95rem;color:var(--text-primary);">
+                <span style="width:28px;height:28px;border-radius:8px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;">${grp.icon}</span>
+                <span>${grp.title}</span>
+              </div>
+              <span style="font-size:0.74rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-color);color:var(--text-secondary);">${groupItems.length} Menu</span>
+            </div>
+            ${groupItems.length > 0
+              ? groupItems.map(renderMenuItemRow).join('')
+              : `<div style="text-align:center;padding:16px;font-size:0.8rem;color:var(--text-muted);">Belum ada menu di kategori ${escapeHtml(grp.key)}.</div>`}
           </div>
         `;
       }).join('');
@@ -3915,11 +4037,11 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Manajemen Menu & Gambar</h2>
-              <p class="section-subtitle">Upload foto PNG/JPG, atur harga promo, & siap GitHub</p>
+              <p class="section-subtitle">Kelola kategori Makanan, Minuman, Snack, & tandai menu kosong</p>
             </div>
             <button type="button" class="btn-primary" id="btn-add-menu">${ICONS.plus} Tambah</button>
           </div>
-          <div>${listHtml}</div>
+          <div>${sectionsHtml}</div>
         </div>
       `;
 
@@ -3930,6 +4052,26 @@
             imgEl.onerror = null;
             imgEl.src = fb;
           }
+        };
+      });
+
+      viewport.querySelectorAll('[data-toggle-stock]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = menus.findIndex(m => m.id === btn.dataset.toggleStock);
+          if (idx === -1) return;
+          menus[idx].soldOut = !Boolean(menus[idx].soldOut);
+          if (menus[idx].soldOut) {
+            state.cart = state.cart.filter(c => c.id !== menus[idx].id);
+          }
+          setStorage(DB_KEYS.MENUS, menus);
+          writeBackupToLinkedFolder(true);
+          showToast(
+            menus[idx].soldOut
+              ? `"${menus[idx].name}" ditandai Kosong / Habis`
+              : `"${menus[idx].name}" kembali Tersedia`,
+            menus[idx].soldOut ? 'warning' : 'success'
+          );
+          renderMenuManagerView();
         };
       });
 
@@ -3960,9 +4102,10 @@
 
     function openMenuFormModal(menuObj) {
       const isEdit = Boolean(menuObj);
-      const data = menuObj || { id: 'm_' + Date.now(), name: '', price: '', originalPrice: '', category: 'Makanan', image: '', githubAssetPath: '' };
+      const data = menuObj || { id: 'm_' + Date.now(), name: '', price: '', originalPrice: '', category: 'Makanan', image: '', githubAssetPath: '', soldOut: false };
       let currentImageData = data.image || '';
       let suggestedAssetPath = data.githubAssetPath || (data.image && !data.image.startsWith('data:') ? data.image : 'assets/menu-baru.jpg');
+      let isSoldOutDraft = Boolean(data.soldOut);
 
       openModal(`
         <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:14px;">${isEdit ? 'Edit Menu' : 'Tambah Menu Baru'}</h3>
@@ -3988,6 +4131,15 @@
             <option value="Snack" ${data.category === 'Snack' ? 'selected' : ''}>Snack</option>
             <option value="Lainnya" ${data.category === 'Lainnya' ? 'selected' : ''}>Lainnya</option>
           </select>
+        </div>
+        <div class="switch-row" style="margin-bottom:12px;padding:10px 12px;">
+          <div>
+            <div style="font-weight:800;font-size:0.84rem;">Status Ketersediaan Menu</div>
+            <div id="mf-stock-label" style="font-size:0.74rem;font-weight:700;color:${isSoldOutDraft ? 'var(--danger)' : 'var(--brand-primary)'};">
+              ${isSoldOutDraft ? 'Kosong / Habis (Tidak bisa dipesan kasir)' : 'Tersedia (Aktif di layar kasir)'}
+            </div>
+          </div>
+          <button type="button" id="mf-toggle-soldout" class="toggle-pill ${!isSoldOutDraft ? 'on' : ''}" aria-label="Status Ketersediaan"></button>
         </div>
         <div class="form-group">
           <label class="form-label">Upload Gambar (PNG / JPG / WEBP)</label>
@@ -4017,6 +4169,15 @@
       const fileInp = document.getElementById('mf-file-input');
       const prevImg = document.getElementById('mf-preview');
       const pathLabel = document.getElementById('mf-github-path-label');
+      const stockToggle = document.getElementById('mf-toggle-soldout');
+      const stockLabel = document.getElementById('mf-stock-label');
+
+      stockToggle.onclick = () => {
+        isSoldOutDraft = !isSoldOutDraft;
+        stockToggle.classList.toggle('on', !isSoldOutDraft);
+        stockLabel.style.color = isSoldOutDraft ? 'var(--danger)' : 'var(--brand-primary)';
+        stockLabel.textContent = isSoldOutDraft ? 'Kosong / Habis (Tidak bisa dipesan kasir)' : 'Tersedia (Aktif di layar kasir)';
+      };
 
       prevImg.onerror = () => {
         const fb = getMenuPlaceholderSvg(nameInp.value || 'Preview');
@@ -4053,7 +4214,7 @@
 
       document.getElementById('mf-download-github-btn').onclick = () => {
         if (!currentImageData || !currentImageData.startsWith('data:')) {
-          showToast('Silakan upload file gambar PNG/JPG terlebih dahulu', 'error');
+          showToast('Silakan upload file gambar PNG/JPG terlebih dahulu', 'warning');
           return;
         }
         const fileName = suggestedAssetPath.replace(/^assets\//, '');
@@ -4072,7 +4233,7 @@
         const category = document.getElementById('mf-cat').value;
 
         if (!name || price <= 0) {
-          showToast('Nama menu dan harga jual wajib diisi dengan benar', 'error');
+          showToast('Nama menu dan harga jual wajib diisi dengan benar', 'warning');
           return;
         }
 
@@ -4084,8 +4245,13 @@
           originalPrice: origPrice > price ? origPrice : 0,
           category,
           image: currentImageData || suggestedAssetPath,
-          githubAssetPath: suggestedAssetPath
+          githubAssetPath: suggestedAssetPath,
+          soldOut: isSoldOutDraft
         };
+
+        if (isSoldOutDraft) {
+          state.cart = state.cart.filter(c => c.id !== data.id);
+        }
 
         if (isEdit) {
           const idx = menus.findIndex(m => m.id === data.id);
@@ -4105,20 +4271,39 @@
     function renderReceiptEditorView() {
       const viewport = document.getElementById('main-viewport');
       const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+      let draftLogo = cfg.logoDataUrl || '';
 
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Editor Struk Kustom</h2>
-              <p class="section-subtitle">Sesuaikan identitas toko dan teks footer struk thermal 58mm</p>
+              <h2 class="section-title">Editor Struk Kustom & Nama Toko</h2>
+              <p class="section-subtitle">Atur logo pojok kiri struk, nama toko di dashboard, & footer thermal 58mm</p>
             </div>
           </div>
 
           <div class="card-panel">
             <div class="form-group">
-              <label class="form-label">Nama Usaha / Cafe</label>
-              <input type="text" id="rc-store" class="form-control" value="${escapeHtml(cfg.storeName)}">
+              <label class="form-label">Logo Toko (Tampil di Pojok Kiri Atas Struk)</label>
+              <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-color);">
+                <div style="width:58px;height:58px;border-radius:12px;background:#fff;border:1px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                  <img id="rc-logo-preview" src="${escapeHtml(draftLogo)}" alt="Logo" class="${draftLogo ? '' : 'hidden'}" style="width:100%;height:100%;object-fit:contain;">
+                  <span id="rc-logo-placeholder" class="${draftLogo ? 'hidden' : ''}" style="font-size:0.68rem;color:var(--text-muted);text-align:center;padding:4px;">Tanpa Logo</span>
+                </div>
+                <div style="flex:1;display:flex;flex-wrap:wrap;gap:8px;">
+                  <label class="btn-secondary" style="cursor:pointer;font-size:0.8rem;padding:9px 12px;">
+                    ${ICONS.upload} <span>Unggah Logo (PNG/JPG)</span>
+                    <input type="file" id="rc-logo-input" accept="image/png,image/jpeg,image/webp" class="hidden">
+                  </label>
+                  <button type="button" class="btn-danger ${draftLogo ? '' : 'hidden'}" id="rc-logo-remove" style="font-size:0.78rem;padding:8px 11px;">
+                    ${ICONS.trash} Hapus Logo
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nama Toko / Usaha (Tampil di Dashboard & Struk)</label>
+              <input type="text" id="rc-store" class="form-control" value="${escapeHtml(cfg.storeName)}" placeholder="Contoh: KADEAL JU CAFE">
             </div>
             <div class="form-group">
               <label class="form-label">Alamat Singkat</label>
@@ -4136,14 +4321,45 @@
               <label class="form-label">Baris Bawah Struk (Promo / Password Wi-Fi)</label>
               <input type="text" id="rc-bottom" class="form-control" value="${escapeHtml(cfg.bottomNote)}">
             </div>
-            <button type="button" class="btn-primary" id="btn-save-receipt-cfg" style="width:100%;">Simpan Pengaturan Struk</button>
+            <button type="button" class="btn-primary" id="btn-save-receipt-cfg" style="width:100%;">Simpan Pengaturan Struk & Nama Toko</button>
           </div>
         </div>
       `;
 
+      const logoInput = document.getElementById('rc-logo-input');
+      const logoPrev = document.getElementById('rc-logo-preview');
+      const logoPlaceholder = document.getElementById('rc-logo-placeholder');
+      const logoRemoveBtn = document.getElementById('rc-logo-remove');
+
+      logoInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const compressed = await compressImageToDataUrl(file, 220, 0.85);
+          draftLogo = compressed;
+          logoPrev.src = compressed;
+          logoPrev.classList.remove('hidden');
+          logoPlaceholder.classList.add('hidden');
+          logoRemoveBtn.classList.remove('hidden');
+          showToast('Logo toko berhasil dimuat');
+        } catch (err) {
+          showToast('Gagal memuat gambar logo', 'error');
+        }
+      };
+
+      logoRemoveBtn.onclick = () => {
+        draftLogo = '';
+        logoPrev.src = '';
+        logoPrev.classList.add('hidden');
+        logoPlaceholder.classList.remove('hidden');
+        logoRemoveBtn.classList.add('hidden');
+        showToast('Logo struk dihapus', 'info');
+      };
+
       document.getElementById('btn-save-receipt-cfg').onclick = () => {
         const updated = {
           storeName: document.getElementById('rc-store').value.trim() || 'KADEAL JU',
+          logoDataUrl: draftLogo,
           address: document.getElementById('rc-addr').value.trim(),
           phone: document.getElementById('rc-phone').value.trim(),
           headerMsg: cfg.headerMsg || '',
@@ -4153,7 +4369,47 @@
         setStorage(DB_KEYS.RECEIPT_CFG, updated);
         writeBackupToLinkedFolder(true);
         syncStoreBranding();
-        showToast('Pengaturan struk berhasil disimpan');
+        showToast('Nama toko, logo, dan struk berhasil disimpan');
+      };
+    }
+
+    function openQuickStoreNameModal() {
+      const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+      openModal(`
+        <div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Ubah Nama Toko</h3>
+          <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Nama toko ini akan langsung tampil di header dashboard, menu navigasi, dan kepala struk kasir.</p>
+          <div class="form-group">
+            <label class="form-label">Nama Toko / Usaha</label>
+            <input type="text" id="quick-store-name-input" class="form-control" style="font-weight:700;" value="${escapeHtml(cfg.storeName)}" placeholder="Nama Toko Anda">
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+            <button type="button" class="btn-secondary" id="btn-cancel-quick-store">Batal</button>
+            <button type="button" class="btn-primary" id="btn-save-quick-store">Simpan Nama</button>
+          </div>
+        </div>
+      `);
+      const inp = document.getElementById('quick-store-name-input');
+      inp.focus();
+      inp.select();
+      const saveFn = () => {
+        const nextName = inp.value.trim();
+        if (!nextName) {
+          showToast('Nama toko tidak boleh kosong', 'warning');
+          return;
+        }
+        cfg.storeName = nextName;
+        setStorage(DB_KEYS.RECEIPT_CFG, cfg);
+        writeBackupToLinkedFolder(true);
+        syncStoreBranding();
+        closeModal();
+        showToast(`Nama toko diubah menjadi "${nextName}"`);
+        if (state.activeView === 'receipt-editor') renderReceiptEditorView();
+      };
+      document.getElementById('btn-cancel-quick-store').onclick = closeModal;
+      document.getElementById('btn-save-quick-store').onclick = saveFn;
+      inp.onkeydown = (e) => {
+        if (e.key === 'Enter') saveFn();
       };
     }
 
@@ -4955,7 +5211,7 @@
       document.addEventListener('pointerdown', autoFsHandler, { once: true });
 
       document.getElementById('btn-fullscreen-toggle').onclick = toggleFullscreenManual;
-
+      document.getElementById('btn-quick-edit-store').onclick = openQuickStoreNameModal;
       document.getElementById('btn-schedule-admin-unlock').onclick = async () => {
         const inp = document.getElementById('schedule-unlock-admin-input');
         const val = inp.value.trim();
@@ -5090,23 +5346,77 @@
       };
     }
 
-    function toLocalDatetimeInputVal(isoOrDate) {
-      const d = isoOrDate ? new Date(isoOrDate) : new Date();
+    function toLocalDatetimeInputVal(isoStr) {
+      const d = isoStr ? new Date(isoStr) : new Date();
       const valid = Number.isNaN(d.getTime()) ? new Date() : d;
-      const offsetMs = valid.getTimezoneOffset() * 60000;
-      return new Date(valid.getTime() - offsetMs).toISOString().slice(0, 16);
+      const yyyy = valid.getFullYear();
+      const mm = String(valid.getMonth() + 1).padStart(2, '0');
+      const dd = String(valid.getDate()).padStart(2, '0');
+      const hh = String(valid.getHours()).padStart(2, '0');
+      const min = String(valid.getMinutes()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
     }
 
-    function showToast(message, type = 'success') {
+    let screenWakeLock = null;
+
+    async function requestKeepScreenAwake() {
+      if (document.visibilityState !== 'visible') return;
+      if (!('wakeLock' in navigator) || !navigator.wakeLock) return;
+      try {
+        if (screenWakeLock && !screenWakeLock.released) return;
+        screenWakeLock = await navigator.wakeLock.request('screen');
+        screenWakeLock.addEventListener('release', () => {
+          screenWakeLock = null;
+        });
+      } catch (e) {}
+    }
+
+    async function releaseKeepScreenAwake() {
+      try {
+        if (screenWakeLock && !screenWakeLock.released) {
+          await screenWakeLock.release();
+        }
+      } catch (e) {}
+      screenWakeLock = null;
+    }
+
+    function initKeepScreenAwake() {
+      requestKeepScreenAwake();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          requestKeepScreenAwake();
+        } else {
+          releaseKeepScreenAwake();
+        }
+      });
+      window.addEventListener('focus', requestKeepScreenAwake);
+      window.addEventListener('pagehide', releaseKeepScreenAwake);
+      document.addEventListener('pointerdown', requestKeepScreenAwake, { passive: true });
+    }
+
+    function showToast(message, type = 'success', customTitle = '') {
       const container = document.getElementById('toast-container');
       if (!container) return;
+      const metaMap = {
+        success: { title: customTitle || 'Berhasil', icon: ICONS.checkCircle },
+        warning: { title: customTitle || 'Peringatan', icon: ICONS.warningTriangle },
+        error: { title: customTitle || 'Kesalahan', icon: ICONS.alertCircle },
+        info: { title: customTitle || 'Informasi', icon: ICONS.infoCircle }
+      };
+      const meta = metaMap[type] || metaMap.success;
       const el = document.createElement('div');
       el.className = `toast-item ${type}`;
-      el.innerHTML = `${type === 'error' ? ICONS.alertCircle : ICONS.checkCircle}<span>${escapeHtml(message)}</span>`;
+      el.innerHTML = `
+        <div class="toast-icon-badge">${meta.icon}</div>
+        <div style="flex:1;min-width:0;line-height:1.35;">
+          <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;opacity:0.9;">${escapeHtml(meta.title)}</div>
+          <div style="font-size:0.84rem;font-weight:600;margin-top:1px;">${escapeHtml(message)}</div>
+        </div>
+      `;
       container.appendChild(el);
       setTimeout(() => {
         el.remove();
-      }, 2800);
+      }, 3100);
     }
 
     function openModal(innerHtml) {
@@ -5125,9 +5435,19 @@
     }
 
     function showConfirmModal(title, message, onConfirm, confirmLabel = 'Ya', isDanger = false) {
+      const badgeBg = isDanger ? 'var(--danger-soft)' : 'var(--warning-soft)';
+      const badgeCol = isDanger ? 'var(--danger)' : 'var(--warning)';
+      const badgeIcon = isDanger ? ICONS.alertCircle : ICONS.warningTriangle;
       openModal(`
-        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">${escapeHtml(title)}</h3>
-        <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:18px;">${escapeHtml(message)}</p>
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;">
+          <div style="width:42px;height:42px;border-radius:12px;background:${badgeBg};color:${badgeCol};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            ${badgeIcon}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;color:var(--text-primary);">${escapeHtml(title)}</h3>
+            <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.45;">${escapeHtml(message)}</p>
+          </div>
+        </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;">
           <button type="button" class="btn-secondary" id="cm-cancel">Batal</button>
           <button type="button" class="${isDanger ? 'btn-danger' : 'btn-primary'}" id="cm-confirm">${escapeHtml(confirmLabel)}</button>
@@ -5254,6 +5574,7 @@
       initStorage();
       syncStoreBranding();
       bindEvents();
+      initKeepScreenAwake();
       registerServiceWorker();
       enforceScheduleLockIfNeeded();
 
