@@ -796,25 +796,76 @@
       text-align: center;
     }
 
-    .sticky-checkout-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
-      padding: 10px 14px;
-      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .drink-temp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .temp-pill-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 4px 4px;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .temp-pill-btn.active-hot {
+      background: #fff7ed;
+      border-color: #f97316;
+      color: #c2410c;
+    }
+
+    .temp-pill-btn.active-ice {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    [data-theme="dark"] .temp-pill-btn.active-hot {
+      background: rgba(249, 115, 22, 0.2);
+      border-color: #fb923c;
+      color: #fdba74;
+    }
+
+    [data-theme="dark"] .temp-pill-btn.active-ice {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: #60a5fa;
+      color: #93c5fd;
     }
 
     .checkout-summary {
       display: flex;
       flex-direction: column;
+    }
+
+    .sticky-checkout-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 50;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .checkout-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
     }
 
     .checkout-items-count {
@@ -1890,10 +1941,15 @@
         <span class="checkout-items-count" id="bar-item-count">0 Item dipilih</span>
         <span class="checkout-total-price" id="bar-total-price">Rp 0</span>
       </div>
-      <button type="button" class="btn-primary" id="bar-next-btn">
-        <span id="bar-next-label">Lanjut ke Minuman</span>
-        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </button>
+      <div class="checkout-bar-actions">
+        <button type="button" class="btn-secondary hidden" id="bar-back-btn" style="padding:12px 14px;" title="Kembali ke kategori sebelumnya" aria-label="Kembali">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <button type="button" class="btn-primary" id="bar-next-btn">
+          <span id="bar-next-label">Lanjut ke Minuman</span>
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2010,32 +2066,20 @@
       calcResult: '0',
       calcCustomer: '',
       calcPayMethod: 'Cash',
-      calcCashPaid: 0
+      calcCashPaid: 0,
+      drinkTempChoice: {}
     };
 
-    function applyThemeMode(mode) {
-      const target = mode === 'dark' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', target);
-      setStorage(DB_KEYS.THEME_MODE, target);
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) {
-        metaTheme.setAttribute('content', target === 'dark' ? '#0f172a' : '#059669');
-      }
-      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.themeChoice === target);
-      });
-      const iconEl = document.getElementById('drawer-theme-icon');
-      if (iconEl) {
-        iconEl.innerHTML = target === 'dark'
-          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
-          : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
-      }
-    }
+    const preloadedImageCache = new Map();
+
+    const BACKUP_IDB_NAME = 'kadealju_backup_handles_db';
+    const BACKUP_IDB_STORE = 'handles';
 
     function getStorage(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        return raw !== null ? JSON.parse(raw) : fallback;
+        if (raw === null || raw === undefined) return fallback;
+        return JSON.parse(raw);
       } catch (e) {
         return fallback;
       }
@@ -2044,77 +2088,119 @@
     function setStorage(key, value) {
       try {
         localStorage.setItem(key, JSON.stringify(value));
+        return true;
       } catch (e) {
-        showToast('Penyimpanan penuh atau dibatasi browser', 'error');
+        return false;
       }
-    }
-
-    function isSessionAuthenticated() {
-      const val = getStorage(DB_KEYS.LOGGED_IN, false);
-      return val === true || val === 'true' || val === 1;
     }
 
     function generateRandomSalt() {
-      const arr = new Uint8Array(16);
-      if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(arr);
-      } else {
-        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      try {
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return 'kj_' + Date.now() + '_' + Math.random().toString(36).slice(2);
       }
-      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function hashPinSecure(pinStr, salt) {
-      const text = `${salt}:${String(pinStr).trim()}`;
+    async function hashPinSecure(pin, salt) {
+      const payload = `${String(salt || '')}:${String(pin || '')}`;
       if (window.crypto && window.crypto.subtle) {
         try {
-          const data = new TextEncoder().encode(text);
-          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-          return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+          const enc = new TextEncoder().encode(payload);
+          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         } catch (e) {}
       }
-      let h1 = 0xdeadbeef ^ text.length;
-      let h2 = 0x41c6ce57 ^ text.length;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text.charCodeAt(i);
+      // Fallback hash deterministik jika Web Crypto tidak tersedia di konteks non-HTTPS lama
+      let h1 = 0xdeadbeef ^ payload.length;
+      let h2 = 0x41c6ce57 ^ payload.length;
+      for (let i = 0; i < payload.length; i++) {
+        const ch = payload.charCodeAt(i);
         h1 = Math.imul(h1 ^ ch, 2654435761);
         h2 = Math.imul(h2 ^ ch, 1597334677);
       }
       h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
       h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return 'kj_' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+      return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function applyThemeMode(mode) {
+      const validMode = mode === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', validMode);
+      setStorage(DB_KEYS.THEME_MODE, validMode);
+      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeChoice === validMode);
+      });
+    }
+
+    function isSessionAuthenticated() {
+      return getStorage(DB_KEYS.LOGGED_IN, false) === true;
     }
 
     function initStorage() {
-      if (!localStorage.getItem(DB_KEYS.MENUS)) setStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
-      if (!localStorage.getItem(DB_KEYS.RECEIPT_CFG)) setStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
-      if (!localStorage.getItem(DB_KEYS.PRINTER_CFG)) setStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG);
-      if (!localStorage.getItem(DB_KEYS.TRANSACTIONS)) setStorage(DB_KEYS.TRANSACTIONS, []);
-      if (!localStorage.getItem(DB_KEYS.RECEIPT_COUNTER)) setStorage(DB_KEYS.RECEIPT_COUNTER, 1001);
-      if (!localStorage.getItem(DB_KEYS.QUEUE_COUNTER)) setStorage(DB_KEYS.QUEUE_COUNTER, 1);
-      if (!localStorage.getItem(DB_KEYS.TABLE_ORDERS)) setStorage(DB_KEYS.TABLE_ORDERS, []);
-      if (!localStorage.getItem(DB_KEYS.TOTAL_TABLES)) setStorage(DB_KEYS.TOTAL_TABLES, 24);
-      if (!localStorage.getItem(DB_KEYS.SCHEDULE_LOCK_CFG)) setStorage(DB_KEYS.SCHEDULE_LOCK_CFG, DEFAULT_SCHEDULE_LOCK_CFG);
-      if (!localStorage.getItem(DB_KEYS.DEVICE_BACKUP_META)) setStorage(DB_KEYS.DEVICE_BACKUP_META, { folderName: '', autoSave: false, lastSaved: '' });
-      if (!localStorage.getItem(DB_KEYS.SMART_CALC_ITEMS)) setStorage(DB_KEYS.SMART_CALC_ITEMS, []);
-      applyThemeMode(getStorage(DB_KEYS.THEME_MODE, 'light'));
+      if (localStorage.getItem(DB_KEYS.MENUS) === null) {
+        setStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
+      }
+      if (localStorage.getItem(DB_KEYS.RECEIPT_CFG) === null) {
+        setStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+      }
+      if (localStorage.getItem(DB_KEYS.PRINTER_CFG) === null) {
+        setStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG);
+      }
+      if (localStorage.getItem(DB_KEYS.SCHEDULE_LOCK_CFG) === null) {
+        setStorage(DB_KEYS.SCHEDULE_LOCK_CFG, DEFAULT_SCHEDULE_LOCK_CFG);
+      }
+      if (localStorage.getItem(DB_KEYS.TRANSACTIONS) === null) {
+        setStorage(DB_KEYS.TRANSACTIONS, []);
+      }
+      if (localStorage.getItem(DB_KEYS.TABLE_ORDERS) === null) {
+        setStorage(DB_KEYS.TABLE_ORDERS, []);
+      }
+      if (localStorage.getItem(DB_KEYS.RECEIPT_COUNTER) === null) {
+        setStorage(DB_KEYS.RECEIPT_COUNTER, 1001);
+      }
+      if (localStorage.getItem(DB_KEYS.QUEUE_COUNTER) === null) {
+        setStorage(DB_KEYS.QUEUE_COUNTER, 1);
+      }
+      if (localStorage.getItem(DB_KEYS.TOTAL_TABLES) === null) {
+        setStorage(DB_KEYS.TOTAL_TABLES, 24);
+      }
+      if (localStorage.getItem(DB_KEYS.SMART_CALC_ITEMS) === null) {
+        setStorage(DB_KEYS.SMART_CALC_ITEMS, []);
+      }
+      const savedTheme = getStorage(DB_KEYS.THEME_MODE, 'light');
+      applyThemeMode(savedTheme);
     }
-
-    const BACKUP_IDB_NAME = 'kadealju_fs_handles';
-    const BACKUP_IDB_STORE = 'handles';
 
     function openBackupHandleDb() {
       return new Promise((resolve, reject) => {
-        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB tidak didukung'));
+          return;
+        }
         const req = indexedDB.open(BACKUP_IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
           if (!db.objectStoreNames.contains(BACKUP_IDB_STORE)) {
             db.createObjectStore(BACKUP_IDB_STORE);
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function preloadAllMenuImages() {
+      const menus = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
+      menus.forEach(m => {
+        const src = m && m.image ? String(m.image).trim() : '';
+        if (!src || src.startsWith('data:') || preloadedImageCache.has(src)) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        preloadedImageCache.set(src, img);
       });
     }
 
@@ -2380,13 +2466,14 @@
 
       const idx = state.cart.findIndex(c => c.id === menuId);
       if (idx === -1 && delta > 0) {
+        const tempChoice = menu.category === 'Minuman' ? (state.drinkTempChoice[menu.id] || 'Dingin') : '';
         state.cart.push({
           id: menu.id,
           name: menu.name,
           price: Number(menu.price),
           category: menu.category,
           qty: 1,
-          note: ''
+          note: tempChoice ? (tempChoice === 'Panas' ? 'Panas (Hot)' : 'Dingin (Ice)') : ''
         });
       } else if (idx !== -1) {
         state.cart[idx].qty += delta;
@@ -2430,14 +2517,18 @@
 
       const nextLabel = document.getElementById('bar-next-label');
       const nextBtn = document.getElementById('bar-next-btn');
+      const backBtn = document.getElementById('bar-back-btn');
       nextBtn.disabled = false;
 
       if (state.posStep === 'Makanan') {
         nextLabel.textContent = 'Lanjut ke Minuman';
+        if (backBtn) backBtn.classList.add('hidden');
       } else if (state.posStep === 'Minuman') {
         nextLabel.textContent = 'Lanjut ke Snack & Lainnya';
+        if (backBtn) backBtn.classList.remove('hidden');
       } else if (state.posStep === 'Snack') {
         nextLabel.textContent = 'Lanjut ke Tipe Pesanan';
+        if (backBtn) backBtn.classList.remove('hidden');
         if (totalItems === 0) {
           nextBtn.disabled = true;
         }
@@ -2549,8 +2640,13 @@
 
       viewport.querySelectorAll('.step-tab').forEach(tab => {
         tab.onclick = () => {
-          state.posStep = tab.dataset.step;
-          renderApp();
+          const nextStep = tab.dataset.step;
+          if (state.posStep === nextStep) return;
+          state.posStep = nextStep;
+          viewport.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === nextStep));
+          renderMenuGridOnly();
+          updateStepperBadgesOnly();
+          updateBottomCheckoutBar();
         };
       });
 
@@ -2594,6 +2690,8 @@
         const hasDiscount = !isSoldOut && origPrice > currPrice;
         const discountPct = hasDiscount ? Math.round(((origPrice - currPrice) / origPrice) * 100) : 0;
         const imgSrc = menu.image && menu.image.trim() !== '' ? menu.image.trim() : fallbackImg;
+        const isDrink = menu.category === 'Minuman';
+        const selectedTemp = isDrink ? (state.drinkTempChoice[menu.id] || 'Dingin') : '';
 
         return `
           <div class="menu-card ${isSoldOut ? 'sold-out' : (qty > 0 ? 'selected' : '')}" data-menu-id="${escapeHtml(menu.id)}">
@@ -2601,7 +2699,7 @@
               ${isSoldOut ? `<div class="sold-out-badge">Kosong / Habis</div>` : ''}
               ${hasDiscount ? `<div class="discount-badge">DISKON ${discountPct}%</div>` : ''}
               ${qty > 0 ? `<div class="menu-qty-pill">${qty}x</div>` : ''}
-              <img class="menu-card-img" src="${escapeHtml(imgSrc)}" data-fallback="${escapeHtml(fallbackImg)}" alt="${escapeHtml(menu.name)}" loading="lazy">
+              <img class="menu-card-img" src="${escapeHtml(imgSrc)}" data-fallback="${escapeHtml(fallbackImg)}" alt="${escapeHtml(menu.name)}" loading="eager" decoding="async">
             </div>
             <div class="menu-body">
               <div>
@@ -2611,10 +2709,18 @@
                   <span class="menu-price">${isSoldOut ? 'Tidak Tersedia' : formatRupiah(currPrice)}</span>
                 </div>
               </div>
-              <div class="qty-controls">
-                <button type="button" class="qty-btn minus" data-id="${menu.id}" data-delta="-1" ${qty === 0 && isSoldOut ? 'disabled' : ''}>−</button>
-                <span class="qty-val">${qty}</span>
-                <button type="button" class="qty-btn plus" data-id="${menu.id}" data-delta="1" ${isSoldOut ? 'disabled' : ''}>+</button>
+              <div>
+                ${isDrink ? `
+                  <div class="drink-temp-row">
+                    <button type="button" class="temp-pill-btn ${selectedTemp === 'Panas' ? 'active-hot' : ''}" data-temp-id="${escapeHtml(menu.id)}" data-temp="Panas" ${isSoldOut ? 'disabled' : ''}>Panas</button>
+                    <button type="button" class="temp-pill-btn ${selectedTemp === 'Dingin' ? 'active-ice' : ''}" data-temp-id="${escapeHtml(menu.id)}" data-temp="Dingin" ${isSoldOut ? 'disabled' : ''}>Dingin</button>
+                  </div>
+                ` : ''}
+                <div class="qty-controls">
+                  <button type="button" class="qty-btn minus" data-id="${menu.id}" data-delta="-1" ${qty === 0 && isSoldOut ? 'disabled' : ''}>−</button>
+                  <span class="qty-val">${qty}</span>
+                  <button type="button" class="qty-btn plus" data-id="${menu.id}" data-delta="1" ${isSoldOut ? 'disabled' : ''}>+</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2627,6 +2733,25 @@
           if (fb && imgEl.src !== fb) {
             imgEl.onerror = null;
             imgEl.src = fb;
+          }
+        };
+      });
+
+      grid.querySelectorAll('.temp-pill-btn').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.tempId;
+          const temp = btn.dataset.temp;
+          state.drinkTempChoice[id] = temp;
+          const row = btn.closest('.drink-temp-row');
+          if (row) {
+            row.querySelectorAll('.temp-pill-btn').forEach(b => {
+              b.classList.toggle('active-hot', b.dataset.temp === 'Panas' && temp === 'Panas');
+              b.classList.toggle('active-ice', b.dataset.temp === 'Dingin' && temp === 'Dingin');
+            });
+          }
+          const cartItem = getCartItem(id);
+          if (cartItem) {
+            cartItem.note = temp === 'Panas' ? 'Panas (Hot)' : 'Dingin (Ice)';
           }
         };
       });
@@ -2917,7 +3042,29 @@
 
       document.getElementById('btn-to-payment').onclick = () => {
         if (state.orderType === 'Makan di Tempat') {
-          state.tableNumber = normalizeTableCode(state.tableNumber);
+          const rawTable = String(state.tableNumber || '').trim();
+          if (!rawTable) {
+            openModal(`
+              <div style="text-align:center;">
+                <div style="width:52px;height:52px;border-radius:16px;background:var(--warning-soft);color:var(--warning);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                  ${ICONS.warningTriangle}
+                </div>
+                <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Nomor Meja Belum Diisi</h3>
+                <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:16px;">Untuk pesanan <strong>Makan di Tempat</strong>, silakan isi nomor meja terlebih dahulu sebelum melanjutkan ke pembayaran.</p>
+                <button type="button" class="btn-primary" id="btn-focus-table-modal" style="width:100%;">Isi Nomor Meja</button>
+              </div>
+            `);
+            document.getElementById('btn-focus-table-modal').onclick = () => {
+              closeModal();
+              const tInp = document.getElementById('input-table-number');
+              if (tInp) {
+                tInp.focus();
+                tInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            };
+            return;
+          }
+          state.tableNumber = normalizeTableCode(rawTable);
         } else {
           state.queueNumber = String(state.queueNumber || getNextQueuePreview()).trim() || getNextQueuePreview();
         }
@@ -2929,7 +3076,29 @@
       const saveTableBtn = document.getElementById('btn-save-table-unpaid');
       if (saveTableBtn) {
         saveTableBtn.onclick = () => {
-          const tNum = normalizeTableCode(state.tableNumber);
+          const rawTable = String(state.tableNumber || '').trim();
+          if (!rawTable) {
+            openModal(`
+              <div style="text-align:center;">
+                <div style="width:52px;height:52px;border-radius:16px;background:var(--warning-soft);color:var(--warning);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                  ${ICONS.warningTriangle}
+                </div>
+                <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Nomor Meja Belum Diisi</h3>
+                <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:16px;">Silakan isi nomor meja terlebih dahulu sebelum menyimpan pesanan meja.</p>
+                <button type="button" class="btn-primary" id="btn-focus-table-modal-save" style="width:100%;">Isi Nomor Meja</button>
+              </div>
+            `);
+            document.getElementById('btn-focus-table-modal-save').onclick = () => {
+              closeModal();
+              const tInp = document.getElementById('input-table-number');
+              if (tInp) {
+                tInp.focus();
+                tInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            };
+            return;
+          }
+          const tNum = normalizeTableCode(rawTable);
           const existingOcc = getActiveOccupiedTable(tNum);
           const cName = String(state.customerName || '').trim() || (existingOcc ? 'Kawan Gabung' : `Pelanggan Meja ${tNum}`);
           saveOrderToTableTab(tNum, cName, state.cart, false, 'Cash', true);
@@ -5891,13 +6060,39 @@
         renderMenuGridOnly();
       };
 
+      document.getElementById('bar-back-btn').onclick = () => {
+        if (state.posStep === 'Snack') {
+          state.posStep = 'Minuman';
+          const vp = document.getElementById('main-viewport');
+          vp.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === 'Minuman'));
+          renderMenuGridOnly();
+          updateStepperBadgesOnly();
+          updateBottomCheckoutBar();
+        } else if (state.posStep === 'Minuman') {
+          state.posStep = 'Makanan';
+          const vp = document.getElementById('main-viewport');
+          vp.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === 'Makanan'));
+          renderMenuGridOnly();
+          updateStepperBadgesOnly();
+          updateBottomCheckoutBar();
+        }
+      };
+
       document.getElementById('bar-next-btn').onclick = () => {
         if (state.posStep === 'Makanan') {
           state.posStep = 'Minuman';
-          renderApp();
+          const vp = document.getElementById('main-viewport');
+          vp.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === 'Minuman'));
+          renderMenuGridOnly();
+          updateStepperBadgesOnly();
+          updateBottomCheckoutBar();
         } else if (state.posStep === 'Minuman') {
           state.posStep = 'Snack';
-          renderApp();
+          const vp = document.getElementById('main-viewport');
+          vp.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === 'Snack'));
+          renderMenuGridOnly();
+          updateStepperBadgesOnly();
+          updateBottomCheckoutBar();
         } else if (state.posStep === 'Snack') {
           const { totalItems } = getCartTotals();
           if (totalItems === 0) {
@@ -6195,6 +6390,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       initStorage();
+      preloadAllMenuImages();
       syncStoreBranding();
       bindEvents();
       startRealtimeClock();
