@@ -181,6 +181,223 @@
       height: 24px;
     }
 
+    #activation-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 10001;
+      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.22), transparent 48%),
+                  linear-gradient(145deg, #020617 0%, #0f172a 52%, #064e3b 100%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(18px, env(safe-area-inset-top, 0px)) 16px max(22px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .activation-shell {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 28px 64px rgba(2, 6, 23, 0.65);
+      color: #f8fafc;
+    }
+
+    .activation-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .activation-badge {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.35);
+    }
+
+    .activation-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .activation-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .activation-subtitle {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .activation-field {
+      margin-bottom: 14px;
+    }
+
+    .activation-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .activation-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 1.5px solid #334155;
+      background: #020617;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .activation-input:focus {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .activation-input.code-input {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+
+    .activation-btn-primary {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.35);
+      transition: transform 0.14s ease, opacity 0.15s ease;
+    }
+
+    .activation-btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .activation-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .activation-secondary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 460px) {
+      .activation-secondary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .activation-btn-secondary {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid #334155;
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .activation-btn-secondary:hover {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .activation-btn-wa {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .activation-footer-note {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .activation-error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     #pin-screen, #schedule-lock-screen {
       position: fixed;
       inset: 0;
@@ -674,6 +891,14 @@
       cursor: not-allowed;
       background: #cbd5e1;
       color: #64748b;
+    }
+
+    .menu-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-elevated);
+      position: relative;
+      overflow: hidden;
     }
 
     .menu-img-wrap img {
@@ -1584,7 +1809,7 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 10000;
+      z-index: 10002;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1785,6 +2010,64 @@
     <div class="modal-box" id="custom-modal-content"></div>
   </div>
 
+  <div id="activation-screen" class="hidden">
+    <div class="activation-shell">
+      <div class="activation-header">
+        <div class="activation-kicker">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Lisensi Terverifikasi SHA-256</span>
+        </div>
+        <div class="activation-badge">
+          <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="activation-title">Aktivasi KADEAL JU POS</div>
+        <div class="activation-subtitle" id="activation-subtitle">Koneksi internet hanya diperlukan saat aktivasi. Setelah aktif, aplikasi berjalan 100% offline.</div>
+      </div>
+
+      <div class="activation-field">
+        <label class="activation-label" for="act-business-name">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Nama Bisnis / Kafe</span>
+        </label>
+        <input type="text" id="act-business-name" class="activation-input" placeholder="Contoh: Kopi Senja Nusantara" autocomplete="organization">
+      </div>
+
+      <div class="activation-field">
+        <label class="activation-label" for="act-code-input">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Kode Aktivasi</span>
+        </label>
+        <input type="text" id="act-code-input" class="activation-input code-input" placeholder="KJ-PRO-XXXX-XXXX" autocomplete="off" spellcheck="false">
+      </div>
+
+      <button type="button" class="activation-btn-primary" id="btn-submit-activation">
+        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span>Aktifkan Perangkat</span>
+      </button>
+
+      <div class="activation-secondary-grid">
+        <button type="button" class="activation-btn-secondary" id="btn-demo-activation-hint">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Demo 30 Menit</span>
+        </button>
+        <a href="https://wa.me/6285369082889?text=Halo%20Dev.%20Kael,%20saya%20ingin%20meminta%20Kode%20Aktivasi%20/%20Demo%2030%20Menit%20untuk%20KADEAL%20JU%20POS." target="_blank" rel="noopener noreferrer" class="activation-btn-secondary activation-btn-wa">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>WA 0853-6908-2889</span>
+        </a>
+      </div>
+
+      <div id="activation-error-msg" class="activation-error hidden">
+        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="activation-error-text"></span>
+      </div>
+
+      <div class="activation-footer-note">
+        <span>Permanen · Demo 30m · Langganan</span>
+        <span>Dev. Kael</span>
+      </div>
+    </div>
+  </div>
+
   <div id="schedule-lock-screen" class="hidden">
     <div class="pin-card">
       <div class="pin-brand-badge" style="background:var(--danger);box-shadow:0 8px 20px rgba(225,29,72,0.35);">
@@ -1971,7 +2254,8 @@
       SCHEDULE_LOCK_CFG: 'kadealju_schedule_lock_cfg',
       DEVICE_BACKUP_META: 'kadealju_device_backup_meta',
       THEME_MODE: 'kadealju_theme_mode',
-      SMART_CALC_ITEMS: 'kadealju_smart_calc_items'
+      SMART_CALC_ITEMS: 'kadealju_smart_calc_items',
+      LICENSE_DATA: 'kadealju_license_data'
     };
 
     const ICONS = {
@@ -2071,7 +2355,6 @@
     };
 
     const preloadedImageCache = new Map();
-
     const BACKUP_IDB_NAME = 'kadealju_backup_handles_db';
     const BACKUP_IDB_STORE = 'handles';
 
@@ -2113,7 +2396,6 @@
           return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         } catch (e) {}
       }
-      // Fallback hash deterministik jika Web Crypto tidak tersedia di konteks non-HTTPS lama
       let h1 = 0xdeadbeef ^ payload.length;
       let h2 = 0x41c6ce57 ^ payload.length;
       for (let i = 0; i < payload.length; i++) {
@@ -4783,93 +5065,77 @@
             </div>
             <div class="form-group">
               <label class="form-label">Harga Jual (Rp)</label>
-              <input type="number" id="mf-price" class="form-control" inputmode="numeric" value="${menuObj ? menuObj.price : ''}" placeholder="15000">
+              <input type="number" id="mf-price" class="form-control" value="${menuObj ? menuObj.price : ''}" placeholder="18000">
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Harga Coret / Sebelum Diskon (Opsional)</label>
-            <input type="number" id="mf-orig-price" class="form-control" inputmode="numeric" value="${menuObj && menuObj.originalPrice ? menuObj.originalPrice : ''}" placeholder="0">
+            <label class="form-label">Harga Normal / Sebelum Diskon (Opsional)</label>
+            <input type="number" id="mf-orig-price" class="form-control" value="${menuObj && menuObj.originalPrice ? menuObj.originalPrice : ''}" placeholder="0">
           </div>
 
           <div class="switch-row" style="margin-bottom:12px;">
             <div>
-              <div style="font-weight:800;font-size:0.84rem;">Tandai Menu Kosong / Habis</div>
-              <div style="font-size:0.72rem;color:var(--text-secondary);">Kartu menu menjadi abu-abu & tidak bisa dipesan</div>
+              <div style="font-weight:800;font-size:0.86rem;">Status Ketersediaan</div>
+              <div style="font-size:0.74rem;color:var(--text-secondary);">${soldOutDraft ? 'Kosong / Habis' : 'Tersedia'}</div>
             </div>
-            <button type="button" class="toggle-pill ${soldOutDraft ? 'on' : ''}" id="mf-soldout-toggle"></button>
+            <button type="button" class="toggle-pill ${soldOutDraft ? '' : 'on'}" id="mf-avail-toggle"></button>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Foto Menu (Unggah dari Galeri atau Path/URL)</label>
-            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
-              <label class="btn-secondary" style="cursor:pointer;font-size:0.8rem;">
-                ${ICONS.upload} <span>Pilih Gambar</span>
-                <input type="file" id="mf-file-input" accept="image/*" class="hidden">
-              </label>
-              <span id="mf-img-status" style="font-size:0.75rem;color:var(--text-secondary);">${draftImg ? 'Gambar siap' : 'Belum ada foto'}</span>
-            </div>
-            <input type="text" id="mf-img-url" class="form-control" value="${escapeHtml(draftImg.startsWith('data:') ? '' : draftImg)}" placeholder="Atau masukkan path/URL (misal: assets/kopi.jpg)">
+            <label class="form-label">Upload Foto Menu (Otomatis Dikompres)</label>
+            <input type="file" id="mf-file" accept="image/*" class="form-control" style="padding:7px;">
           </div>
 
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
-            <button type="button" class="btn-secondary" id="btn-mf-cancel">Batal</button>
-            <button type="button" class="btn-primary" id="btn-mf-save">Simpan Menu</button>
+          <div class="form-group">
+            <label class="form-label">Atau Path / URL Gambar (Contoh: assets/kopisusu.jpg)</label>
+            <input type="text" id="mf-img-url" class="form-control" value="${escapeHtml(draftImg)}" placeholder="assets/nama-menu.jpg">
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+            <button type="button" class="btn-secondary" id="mf-cancel">Batal</button>
+            <button type="button" class="btn-primary" id="mf-save">Simpan Menu</button>
           </div>
         </div>
       `);
 
-      const soBtn = document.getElementById('mf-soldout-toggle');
-      soBtn.onclick = () => {
+      const availToggle = document.getElementById('mf-avail-toggle');
+      availToggle.onclick = () => {
         soldOutDraft = !soldOutDraft;
-        soBtn.classList.toggle('on', soldOutDraft);
+        availToggle.classList.toggle('on', !soldOutDraft);
       };
 
-      document.getElementById('mf-file-input').onchange = async (e) => {
-        const f = e.target.files[0];
+      document.getElementById('mf-file').onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
         if (!f) return;
         try {
-          draftImg = await compressImageToDataUrl(f, 420, 0.8, false);
-          document.getElementById('mf-img-status').textContent = 'Foto berhasil dikompres & dimuat';
-          showToast('Foto menu siap disimpan');
+          draftImg = await compressImageToDataUrl(f, 480, 0.82, false);
+          document.getElementById('mf-img-url').value = draftImg;
+          showToast('Foto menu berhasil dikompres');
         } catch (err) {
           showToast('Gagal memproses foto menu', 'error');
         }
       };
 
-      document.getElementById('btn-mf-cancel').onclick = closeModal;
+      document.getElementById('mf-cancel').onclick = closeModal;
 
-      document.getElementById('btn-mf-save').onclick = () => {
+      document.getElementById('mf-save').onclick = () => {
         const name = document.getElementById('mf-name').value.trim();
         const category = document.getElementById('mf-category').value;
         const price = Number(document.getElementById('mf-price').value || 0);
         const originalPrice = Number(document.getElementById('mf-orig-price').value || 0);
-        const urlInput = document.getElementById('mf-img-url').value.trim();
+        const imgVal = document.getElementById('mf-img-url').value.trim();
 
-        if (!name) {
-          showToast('Nama menu wajib diisi', 'warning');
-          return;
-        }
-        if (price <= 0) {
-          showToast('Harga jual harus lebih dari 0', 'warning');
+        if (!name || price <= 0) {
+          showToast('Nama menu dan harga wajib diisi dengan benar', 'error');
           return;
         }
 
-        const finalImg = urlInput || draftImg;
         const menus = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
-
         if (isEdit) {
           const idx = menus.findIndex(x => x.id === menuObj.id);
           if (idx !== -1) {
-            menus[idx] = {
-              ...menus[idx],
-              name,
-              category,
-              price,
-              originalPrice,
-              image: finalImg,
-              soldOut: soldOutDraft
-            };
+            menus[idx] = { ...menus[idx], name, category, price, originalPrice, image: imgVal, soldOut: soldOutDraft };
           }
         } else {
           menus.push({
@@ -4878,16 +5144,16 @@
             category,
             price,
             originalPrice,
-            image: finalImg,
-            githubAssetPath: finalImg,
+            image: imgVal,
             soldOut: soldOutDraft
           });
         }
 
         setStorage(DB_KEYS.MENUS, menus);
+        preloadAllMenuImages();
         writeBackupToLinkedFolder(true);
         closeModal();
-        showToast(isEdit ? 'Menu berhasil diperbarui' : 'Menu baru berhasil ditambahkan');
+        showToast(isEdit ? 'Menu berhasil diperbarui' : 'Menu baru ditambahkan');
         renderMenuManagerView();
       };
     }
@@ -4896,363 +5162,142 @@
       const viewport = document.getElementById('main-viewport');
       const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
       let draftLogo = cfg.logoDataUrl || '';
-      const currentWmText = cfg.watermarkText !== undefined ? cfg.watermarkText : DEFAULT_RECEIPT_CFG.watermarkText;
-      const currentWmSize = Math.max(5, Math.min(10, Number(cfg.watermarkSize || DEFAULT_RECEIPT_CFG.watermarkSize)));
+
+      const sampleTx = {
+        receiptNo: 'KJ-PREVIEW-01',
+        timestamp: new Date().toISOString(),
+        ...formatDateTimePro(new Date()),
+        orderType: 'Makan di Tempat',
+        orderDetail: 'Meja 01',
+        items: [{ name: 'Kopi Susu Gula Aren', qty: 1, price: 16000, note: 'Less Sugar' }],
+        total: 16000,
+        paymentMethod: 'Cash',
+        paidAmount: 20000,
+        changeAmount: 4000
+      };
 
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Editor Struk Kustom & Nama Toko</h2>
-              <p class="section-subtitle">Atur logo pojok kiri struk, nama toko di dashboard, & watermark bawah</p>
+              <h2 class="section-title">Editor Struk Kustom</h2>
+              <p class="section-subtitle">Atur nama toko, logo transparan, alamat, catatan kaki, & watermark struk</p>
             </div>
           </div>
 
           <div class="card-panel">
             <div class="form-group">
-              <label class="form-label">Logo Toko (Pojok Kiri Atas Struk — Mendukung PNG Transparan)</label>
-              <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-color);">
-                <div style="width:58px;height:58px;border-radius:12px;background-image:linear-gradient(45deg,#e2e8f0 25%,transparent 25%),linear-gradient(-45deg,#e2e8f0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e8f0 75%),linear-gradient(-45deg,transparent 75%,#e2e8f0 75%);background-size:12px 12px;background-position:0 0,0 6px,6px -6px,-6px 0;border:1px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
-                  <img id="rc-logo-preview" src="${escapeHtml(draftLogo)}" alt="Logo" class="${draftLogo ? '' : 'hidden'}" style="width:100%;height:100%;object-fit:contain;background:transparent;">
-                  <span id="rc-logo-placeholder" class="${draftLogo ? 'hidden' : ''}" style="font-size:0.68rem;color:var(--text-muted);text-align:center;padding:4px;background:rgba(255,255,255,0.85);border-radius:6px;">Tanpa Logo</span>
-                </div>
-                <div style="flex:1;display:flex;flex-wrap:wrap;gap:8px;">
-                  <label class="btn-secondary" style="cursor:pointer;font-size:0.8rem;padding:9px 12px;">
-                    ${ICONS.upload} <span>Unggah Logo (PNG/JPG)</span>
-                    <input type="file" id="rc-logo-input" accept="image/png,image/jpeg,image/webp" class="hidden">
-                  </label>
-                  <button type="button" class="btn-danger ${draftLogo ? '' : 'hidden'}" id="rc-logo-remove" style="font-size:0.78rem;padding:8px 11px;">
-                    ${ICONS.trash} Hapus Logo
-                  </button>
-                </div>
-              </div>
+              <label class="form-label">Nama Toko / Kafe</label>
+              <input type="text" id="rc-store" class="form-control" value="${escapeHtml(cfg.storeName || '')}">
             </div>
+
             <div class="form-group">
-              <label class="form-label">Nama Toko / Usaha (Ubah Nama Toko Wajib PIN Admin)</label>
-              <input type="text" id="rc-store" class="form-control" value="${escapeHtml(cfg.storeName)}" placeholder="Contoh: KADEAL JU CAFE">
+              <label class="form-label">Logo Struk (PNG/WebP Transparan Dipertahankan)</label>
+              <input type="file" id="rc-logo-file" accept="image/*" class="form-control" style="padding:7px;">
+              ${draftLogo ? `<button type="button" class="btn-danger" id="rc-clear-logo" style="margin-top:8px;padding:7px 11px;font-size:0.76rem;">Hapus Logo</button>` : ''}
             </div>
+
             <div class="form-group">
-              <label class="form-label">Alamat Singkat</label>
-              <input type="text" id="rc-addr" class="form-control" value="${escapeHtml(cfg.address)}">
+              <label class="form-label">Alamat</label>
+              <input type="text" id="rc-address" class="form-control" value="${escapeHtml(cfg.address || '')}">
             </div>
+
             <div class="form-group">
-              <label class="form-label">Kontak / Telepon / WhatsApp</label>
-              <input type="text" id="rc-phone" class="form-control" value="${escapeHtml(cfg.phone)}">
+              <label class="form-label">Nomor Telepon</label>
+              <input type="text" id="rc-phone" class="form-control" value="${escapeHtml(cfg.phone || '')}">
             </div>
+
             <div class="form-group">
-              <label class="form-label">Teks Ucapan Footer</label>
-              <input type="text" id="rc-footer" class="form-control" value="${escapeHtml(cfg.footerMsg)}">
+              <label class="form-label">Pesan Footer / Ucapan Terima Kasih</label>
+              <input type="text" id="rc-footer" class="form-control" value="${escapeHtml(cfg.footerMsg || '')}">
             </div>
+
             <div class="form-group">
-              <label class="form-label">Baris Bawah Struk (Promo / Password Wi-Fi)</label>
-              <input type="text" id="rc-bottom" class="form-control" value="${escapeHtml(cfg.bottomNote)}">
+              <label class="form-label">Catatan Bawah (Wi-Fi / Promo)</label>
+              <input type="text" id="rc-bottom" class="form-control" value="${escapeHtml(cfg.bottomNote || '')}">
             </div>
 
-            <div style="padding:12px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-color);margin-bottom:14px;">
-              <div style="font-weight:800;font-size:0.86rem;margin-bottom:8px;">Watermark Paling Bawah Struk (POS & Kalkulator Pintar)</div>
-              <div style="display:grid;grid-template-columns:1.6fr 0.8fr;gap:10px;">
-                <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label">Teks Watermark</label>
-                  <input type="text" id="rc-watermark-text" class="form-control" value="${escapeHtml(currentWmText)}" placeholder="Contoh: Powered by KADEAL JU POS">
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label">Ukuran Font Kecil</label>
-                  <select id="rc-watermark-size" class="form-control">
-                    <option value="5" ${currentWmSize === 5 ? 'selected' : ''}>5px (Mikro)</option>
-                    <option value="6" ${currentWmSize === 6 ? 'selected' : ''}>6px (Sangat Kecil)</option>
-                    <option value="7" ${currentWmSize === 7 ? 'selected' : ''}>7px (Kecil Standar)</option>
-                    <option value="8" ${currentWmSize === 8 ? 'selected' : ''}>8px (Sedang Kecil)</option>
-                    <option value="9" ${currentWmSize === 9 ? 'selected' : ''}>9px (Jelas)</option>
-                  </select>
-                </div>
-              </div>
-              <div style="margin-top:8px;padding:6px 8px;border-radius:8px;background:#ffffff;color:#444444;border:1px dashed #cbd5e1;text-align:center;font-family:var(--font-mono);" id="rc-watermark-preview-box">
-                <span id="rc-watermark-preview-text" style="font-size:${currentWmSize}px;">${escapeHtml(currentWmText || '(Watermark nonaktif jika dikosongkan)')}</span>
-              </div>
-            </div>
-
-            <button type="button" class="btn-primary" id="btn-save-receipt-cfg" style="width:100%;">Simpan Pengaturan Struk & Nama Toko</button>
-          </div>
-        </div>
-      `;
-
-      const wmInput = document.getElementById('rc-watermark-text');
-      const wmSelect = document.getElementById('rc-watermark-size');
-      const wmPrevText = document.getElementById('rc-watermark-preview-text');
-      const updateWmPreview = () => {
-        const txt = wmInput.value.trim();
-        const sz = Number(wmSelect.value || 7);
-        wmPrevText.style.fontSize = `${sz}px`;
-        wmPrevText.textContent = txt || '(Watermark nonaktif jika dikosongkan)';
-      };
-      wmInput.oninput = updateWmPreview;
-      wmSelect.onchange = updateWmPreview;
-
-      const logoInput = document.getElementById('rc-logo-input');
-      const logoPrev = document.getElementById('rc-logo-preview');
-      const logoPlaceholder = document.getElementById('rc-logo-placeholder');
-      const logoRemoveBtn = document.getElementById('rc-logo-remove');
-
-      logoInput.onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          const compressed = await compressImageToDataUrl(file, 220, 0.9, true);
-          draftLogo = compressed;
-          logoPrev.src = compressed;
-          logoPrev.classList.remove('hidden');
-          logoPlaceholder.classList.add('hidden');
-          logoRemoveBtn.classList.remove('hidden');
-          showToast('Logo toko berhasil dimuat sesuai background aslinya');
-        } catch (err) {
-          showToast('Gagal memuat gambar logo', 'error');
-        }
-      };
-
-      logoRemoveBtn.onclick = () => {
-        draftLogo = '';
-        logoPrev.src = '';
-        logoPrev.classList.add('hidden');
-        logoPlaceholder.classList.remove('hidden');
-        logoRemoveBtn.classList.add('hidden');
-        showToast('Logo struk dihapus', 'info');
-      };
-
-      document.getElementById('btn-save-receipt-cfg').onclick = () => {
-        const newStoreName = document.getElementById('rc-store').value.trim() || 'KADEAL JU';
-        const storeChanged = newStoreName !== (cfg.storeName || 'KADEAL JU');
-        const applyReceiptSave = () => {
-          const updated = {
-            storeName: newStoreName,
-            logoDataUrl: draftLogo,
-            address: document.getElementById('rc-addr').value.trim(),
-            phone: document.getElementById('rc-phone').value.trim(),
-            headerMsg: cfg.headerMsg || '',
-            footerMsg: document.getElementById('rc-footer').value.trim(),
-            bottomNote: document.getElementById('rc-bottom').value.trim(),
-            watermarkText: wmInput.value.trim(),
-            watermarkSize: Math.max(5, Math.min(10, Number(wmSelect.value || 7)))
-          };
-          setStorage(DB_KEYS.RECEIPT_CFG, updated);
-          writeBackupToLinkedFolder(true);
-          syncStoreBranding();
-          showToast('Pengaturan struk, watermark, dan nama toko berhasil disimpan');
-          renderReceiptEditorView();
-        };
-
-        if (storeChanged) {
-          promptAdminPin6Action(
-            'Verifikasi PIN Admin untuk Ubah Nama Toko',
-            'Masukkan PIN Admin 6 digit untuk menyetujui perubahan nama toko.',
-            applyReceiptSave
-          );
-        } else {
-          applyReceiptSave();
-        }
-      };
-    }
-
-    function promptAdminPin6Action(title, subtitle, onVerified) {
-      const existingAdminHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
-      if (!existingAdminHash) {
-        openModal(`
-          <div style="text-align:center;">
-            <div style="width:48px;height:48px;border-radius:14px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
-              ${ICONS.shield}
-            </div>
-            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Buat PIN Admin (6 Digit)</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;">Buat PIN Admin 6 digit terlebih dahulu untuk melindungi perubahan nama toko & pengaturan admin.</p>
-            <input type="password" id="setup-admin-act-1" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;font-weight:800;margin-bottom:10px;" placeholder="PIN 6 Digit" autocomplete="off">
-            <input type="password" id="setup-admin-act-2" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;font-weight:800;" placeholder="Ulangi PIN" autocomplete="off">
-            <div style="display:flex;gap:10px;margin-top:16px;">
-              <button type="button" class="btn-secondary" id="btn-cancel-act-setup6" style="flex:1;">Batal</button>
-              <button type="button" class="btn-primary" id="btn-save-act-setup6" style="flex:1;">Simpan & Lanjut</button>
-            </div>
-          </div>
-        `);
-        document.getElementById('btn-cancel-act-setup6').onclick = closeModal;
-        document.getElementById('btn-save-act-setup6').onclick = async () => {
-          const p1 = document.getElementById('setup-admin-act-1').value.trim();
-          const p2 = document.getElementById('setup-admin-act-2').value.trim();
-          if (!/^\d{6}$/.test(p1)) {
-            showToast('PIN Admin harus 6 digit angka', 'error');
-            return;
-          }
-          if (p1 !== p2) {
-            showToast('Konfirmasi PIN Admin tidak cocok', 'error');
-            return;
-          }
-          const salt = generateRandomSalt();
-          const hash = await hashPinSecure(p1, salt);
-          setStorage(DB_KEYS.ADMIN_PIN_SALT, salt);
-          setStorage(DB_KEYS.ADMIN_PIN_HASH, hash);
-          closeModal();
-          showToast('PIN Admin 6 digit berhasil dibuat');
-          if (typeof onVerified === 'function') onVerified();
-        };
-        return;
-      }
-
-      openModal(`
-        <div style="text-align:center;">
-          <div style="width:48px;height:48px;border-radius:14px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
-            ${ICONS.lock}
-          </div>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">${escapeHtml(title)}</h3>
-          <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:16px;">${escapeHtml(subtitle)}</p>
-          <input type="password" id="verify-admin-act-input" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.35rem;letter-spacing:0.35em;font-weight:800;" placeholder="••••••" autocomplete="off">
-          <div style="display:flex;gap:10px;margin-top:18px;">
-            <button type="button" class="btn-secondary" id="btn-cancel-act-pin6" style="flex:1;">Batal</button>
-            <button type="button" class="btn-primary" id="btn-submit-act-pin6" style="flex:1;">Verifikasi</button>
-          </div>
-        </div>
-      `);
-
-      const inputEl = document.getElementById('verify-admin-act-input');
-      inputEl.focus();
-
-      const verifyAction = async () => {
-        const val = inputEl.value.trim();
-        if (!/^\d{6}$/.test(val)) {
-          showToast('PIN Admin harus 6 digit angka', 'error');
-          return;
-        }
-        const salt = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
-        const enteredHash = await hashPinSecure(val, salt);
-        const savedHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
-        if (enteredHash === savedHash) {
-          closeModal();
-          if (typeof onVerified === 'function') onVerified();
-        } else {
-          inputEl.value = '';
-          inputEl.focus();
-          showToast('PIN Admin 6 digit salah!', 'error');
-        }
-      };
-
-      document.getElementById('btn-cancel-act-pin6').onclick = closeModal;
-      document.getElementById('btn-submit-act-pin6').onclick = verifyAction;
-      inputEl.onkeydown = (e) => {
-        if (e.key === 'Enter') verifyAction();
-      };
-    }
-
-    function openQuickStoreNameModal() {
-      promptAdminPin6Action(
-        'Verifikasi PIN Admin',
-        'Masukkan 6 Digit PIN Admin untuk mengubah nama toko di aplikasi.',
-        () => {
-          const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
-          openModal(`
-            <div>
-              <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Ubah Nama Toko</h3>
-              <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Nama toko ini akan langsung tampil di header dashboard, menu navigasi, dan kepala struk kasir.</p>
+            <div style="display:grid;grid-template-columns:1.6fr 0.7fr;gap:10px;">
               <div class="form-group">
-                <label class="form-label">Nama Toko / Usaha</label>
-                <input type="text" id="quick-store-name-input" class="form-control" style="font-weight:700;" value="${escapeHtml(cfg.storeName)}" placeholder="Nama Toko Anda">
+                <label class="form-label">Teks Watermark Struk</label>
+                <input type="text" id="rc-watermark" class="form-control" value="${escapeHtml(cfg.watermarkText !== undefined ? cfg.watermarkText : DEFAULT_RECEIPT_CFG.watermarkText)}" placeholder="Powered by KADEAL JU POS">
               </div>
-              <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
-                <button type="button" class="btn-secondary" id="btn-cancel-quick-store">Batal</button>
-                <button type="button" class="btn-primary" id="btn-save-quick-store">Simpan Nama</button>
+              <div class="form-group">
+                <label class="form-label">Ukuran (5–10px)</label>
+                <input type="number" id="rc-wm-size" class="form-control" min="5" max="10" value="${Number(cfg.watermarkSize || DEFAULT_RECEIPT_CFG.watermarkSize || 7)}">
               </div>
             </div>
-          `);
-          const inp = document.getElementById('quick-store-name-input');
-          inp.focus();
-          inp.select();
-          const saveFn = () => {
-            const nextName = inp.value.trim();
-            if (!nextName) {
-              showToast('Nama toko tidak boleh kosong', 'warning');
-              return;
-            }
-            cfg.storeName = nextName;
-            setStorage(DB_KEYS.RECEIPT_CFG, cfg);
-            writeBackupToLinkedFolder(true);
-            syncStoreBranding();
-            closeModal();
-            showToast(`Nama toko diubah menjadi "${nextName}"`);
-            if (state.activeView === 'receipt-editor') renderReceiptEditorView();
-          };
-          document.getElementById('btn-cancel-quick-store').onclick = closeModal;
-          document.getElementById('btn-save-quick-store').onclick = saveFn;
-          inp.onkeydown = (e) => {
-            if (e.key === 'Enter') saveFn();
-          };
-        }
-      );
-    }
 
-    function buildProfitChartSvg(allTx) {
-      const daysData = [];
-      const now = new Date();
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(now);
-        d.setDate(now.getDate() - i);
-        const key = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-        const shortLabel = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-        let omzet = 0;
-        let txCount = 0;
-        allTx.forEach(tx => {
-          const dStr = tx.dateStr || formatDateTimePro(tx.timestamp).dateStr;
-          if (dStr === key) {
-            omzet += Number(tx.total || 0);
-            txCount += 1;
-          }
-        });
-        daysData.push({ label: shortLabel, omzet, txCount });
+            <button type="button" class="btn-primary" id="rc-save" style="width:100%;margin-top:6px;">Simpan Desain Struk</button>
+          </div>
+
+          <div class="card-panel">
+            <div style="font-weight:800;font-size:0.9rem;margin-bottom:8px;text-align:center;">Pratinjau Struk 58mm</div>
+            <div class="receipt-preview-wrapper" id="rc-preview-box">
+              ${buildThermalReceiptHTML(sampleTx)}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const refreshPreview = () => {
+        const tempCfg = {
+          storeName: document.getElementById('rc-store').value,
+          logoDataUrl: draftLogo,
+          address: document.getElementById('rc-address').value,
+          phone: document.getElementById('rc-phone').value,
+          footerMsg: document.getElementById('rc-footer').value,
+          bottomNote: document.getElementById('rc-bottom').value,
+          watermarkText: document.getElementById('rc-watermark').value,
+          watermarkSize: Number(document.getElementById('rc-wm-size').value || 7)
+        };
+        const prev = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+        setStorage(DB_KEYS.RECEIPT_CFG, tempCfg);
+        document.getElementById('rc-preview-box').innerHTML = buildThermalReceiptHTML(sampleTx);
+        setStorage(DB_KEYS.RECEIPT_CFG, prev);
+      };
+
+      ['rc-store', 'rc-address', 'rc-phone', 'rc-footer', 'rc-bottom', 'rc-watermark', 'rc-wm-size'].forEach(id => {
+        document.getElementById(id).oninput = refreshPreview;
+      });
+
+      document.getElementById('rc-logo-file').onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          draftLogo = await compressImageToDataUrl(f, 240, 0.9, true);
+          refreshPreview();
+          showToast('Logo struk berhasil dimuat');
+        } catch (err) {
+          showToast('Gagal memuat logo struk', 'error');
+        }
+      };
+
+      const clearLogoBtn = document.getElementById('rc-clear-logo');
+      if (clearLogoBtn) {
+        clearLogoBtn.onclick = () => {
+          draftLogo = '';
+          refreshPreview();
+        };
       }
 
-      const maxVal = Math.max(100000, ...daysData.map(d => d.omzet));
-      const width = 560;
-      const height = 190;
-      const padL = 16;
-      const padR = 16;
-      const padT = 26;
-      const padB = 34;
-      const chartW = width - padL - padR;
-      const chartH = height - padT - padB;
-      const slotW = chartW / daysData.length;
-      const barW = Math.min(36, slotW * 0.52);
-
-      const gridLines = [0, 0.5, 1].map(ratio => {
-        const y = padT + chartH - (ratio * chartH);
-        return `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>`;
-      }).join('');
-
-      const bars = daysData.map((d, idx) => {
-        const barH = Math.max(4, (d.omzet / maxVal) * chartH);
-        const cx = padL + slotW * idx + slotW / 2;
-        const x = cx - barW / 2;
-        const y = padT + chartH - barH;
-        const isToday = idx === daysData.length - 1;
-        const shortVal = d.omzet >= 1000000
-          ? (d.omzet / 1000000).toFixed(1) + 'jt'
-          : (d.omzet >= 1000 ? Math.round(d.omzet / 1000) + 'rb' : d.omzet);
-
-        return `
-          <g>
-            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="7" fill="${isToday ? '#059669' : '#10b981'}" opacity="${isToday ? '1' : '0.78'}"/>
-            <text x="${cx}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${shortVal}</text>
-            <text x="${cx}" y="${height - 12}" text-anchor="middle" font-size="10" font-weight="${isToday ? '800' : '600'}" fill="${isToday ? '#059669' : '#64748b'}">${d.label}</text>
-          </g>
-        `;
-      }).join('');
-
-      const points = daysData.map((d, idx) => {
-        const cx = padL + slotW * idx + slotW / 2;
-        const barH = Math.max(4, (d.omzet / maxVal) * chartH);
-        const y = padT + chartH - barH;
-        return `${cx},${y}`;
-      }).join(' ');
-
-      return `
-        <svg viewBox="0 0 ${width} ${height}" style="width:100%;min-width:340px;height:auto;display:block;">
-          ${gridLines}
-          ${bars}
-          <polyline fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${points}" opacity="0.55"/>
-        </svg>
-      `;
+      document.getElementById('rc-save').onclick = () => {
+        const nextCfg = {
+          storeName: document.getElementById('rc-store').value.trim() || 'KADEAL JU CAFE',
+          logoDataUrl: draftLogo,
+          address: document.getElementById('rc-address').value.trim(),
+          phone: document.getElementById('rc-phone').value.trim(),
+          headerMsg: cfg.headerMsg || 'Selamat Menikmati',
+          footerMsg: document.getElementById('rc-footer').value.trim(),
+          bottomNote: document.getElementById('rc-bottom').value.trim(),
+          watermarkText: document.getElementById('rc-watermark').value.trim(),
+          watermarkSize: Math.max(5, Math.min(10, Number(document.getElementById('rc-wm-size').value || 7)))
+        };
+        setStorage(DB_KEYS.RECEIPT_CFG, nextCfg);
+        syncStoreBranding();
+        writeBackupToLinkedFolder(true);
+        showToast('Desain struk berhasil disimpan');
+      };
     }
 
     function renderHistoryView() {
@@ -5260,39 +5305,72 @@
       const allTx = getStorage(DB_KEYS.TRANSACTIONS, []);
 
       const now = new Date();
-      const todayKey = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-      const monthKey = `/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
       let todayOmzet = 0;
-      let monthOmzet = 0;
-      let totalAllOmzet = 0;
+      let totalOmzet = 0;
+      let cashOmzet = 0;
+      let nonCashOmzet = 0;
+      let todayCount = 0;
 
       allTx.forEach(tx => {
-        const val = Number(tx.total || 0);
-        totalAllOmzet += val;
-        const dStr = tx.dateStr || formatDateTimePro(tx.timestamp).dateStr;
-        if (dStr === todayKey) todayOmzet += val;
-        if (dStr && dStr.endsWith(monthKey)) monthOmzet += val;
+        const amt = Number(tx.total || 0);
+        totalOmzet += amt;
+        if (tx.paymentMethod === 'Cash') cashOmzet += amt;
+        else nonCashOmzet += amt;
+
+        const d = new Date(tx.timestamp);
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (k === todayKey) {
+          todayOmzet += amt;
+          todayCount++;
+        }
       });
 
-      const rowsHtml = allTx.length === 0
-        ? `<div style="text-align:center;padding:32px;color:var(--text-secondary);">Belum ada riwayat transaksi.</div>`
+      const last7Days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('id-ID', { weekday: 'short' });
+        const sum = allTx.reduce((acc, tx) => {
+          const td = new Date(tx.timestamp);
+          const tk = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`;
+          return tk === key ? acc + Number(tx.total || 0) : acc;
+        }, 0);
+        last7Days.push({ label, sum });
+      }
+      const maxBar = Math.max(1, ...last7Days.map(x => x.sum));
+
+      const barsSvg = `
+        <svg viewBox="0 0 420 155" style="width:100%;min-width:340px;height:auto;display:block;">
+          ${last7Days.map((d, idx) => {
+            const barH = Math.max(4, Math.round((d.sum / maxBar) * 98));
+            const x = 18 + idx * 56;
+            const y = 114 - barH;
+            return `
+              <rect x="${x}" y="${y}" width="36" height="${barH}" rx="7" fill="${d.sum > 0 ? '#059669' : '#cbd5e1'}"></rect>
+              <text x="${x + 18}" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">${d.label}</text>
+              <text x="${x + 18}" y="${y - 6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${d.sum > 0 ? Math.round(d.sum / 1000) + 'k' : '0'}</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+
+      const txListHtml = allTx.length === 0
+        ? `<div style="text-align:center;padding:28px;color:var(--text-muted);font-size:0.86rem;">Belum ada transaksi tercatat.</div>`
         : allTx.map(tx => {
-          const dtDisplay = tx.fullDateTime || (tx.timestamp ? formatDateTimePro(tx.timestamp).fullStr : `${tx.dateStr} • ${tx.timeStr}`);
+          const dt = tx.dayName ? tx : { ...tx, ...formatDateTimePro(tx.timestamp) };
           return `
-            <div class="admin-list-item" style="align-items:flex-start;">
-              <div style="flex:1;min-width:0;">
-                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
-                  <span style="font-weight:800;font-size:0.88rem;">${escapeHtml(tx.receiptNo)}</span>
-                  <span style="font-weight:700;font-size:0.72rem;padding:2px 8px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-color);color:var(--text-secondary);">${escapeHtml(tx.orderType)}${tx.orderDetail ? ` • ${escapeHtml(tx.orderDetail)}` : ''}</span>
-                  <span style="font-weight:700;font-size:0.72rem;padding:2px 8px;border-radius:999px;background:var(--brand-primary-soft);color:#065f46;">${escapeHtml(tx.paymentMethod)}</span>
+            <div class="admin-list-item">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:0.88rem;">${escapeHtml(tx.receiptNo)} • ${formatRupiah(tx.total)}</div>
+                <div style="font-size:0.74rem;color:var(--text-secondary);">
+                  ${escapeHtml(dt.dayName || '')}, ${escapeHtml(dt.dateStr || '')} ${escapeHtml(dt.timeStr || '')} • ${escapeHtml(tx.orderType || '')}${tx.orderDetail ? ` (${escapeHtml(tx.orderDetail)})` : ''} • ${escapeHtml(tx.paymentMethod || 'Cash')}
                 </div>
-                <div style="font-size:0.76rem;color:var(--text-secondary);margin-top:4px;font-weight:600;">${escapeHtml(dtDisplay)}</div>
-                <div style="font-weight:800;color:var(--brand-primary);margin-top:4px;font-size:0.95rem;">${formatRupiah(tx.total)}</div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button type="button" class="btn-secondary" data-view-tx="${tx.id}" style="padding:8px 11px;font-size:0.78rem;">Struk</button>
-                <button type="button" class="icon-btn" data-edit-tx="${tx.id}" title="Edit / Hapus Detail Transaksi" style="width:36px;height:36px;">${ICONS.edit}</button>
+                <button type="button" class="btn-secondary" data-reprint="${tx.id}" style="padding:7px 10px;font-size:0.76rem;">${ICONS.printer} Struk</button>
+                <button type="button" class="icon-btn" data-del-tx="${tx.id}" style="width:34px;height:34px;color:var(--danger);" title="Hapus Transaksi">${ICONS.trash}</button>
               </div>
             </div>
           `;
@@ -5303,587 +5381,222 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Riwayat & Laporan Omzet</h2>
-              <p class="section-subtitle">Rekap penjualan, grafik keuntungan 7 hari terakhir, & ekspor CSV</p>
+              <p class="section-subtitle">Rekap harian, metode pembayaran, grafik 7 hari, & ekspor CSV</p>
             </div>
-            <button type="button" class="btn-secondary" id="btn-export-csv">${ICONS.download} CSV</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" id="btn-export-csv">${ICONS.download} Ekspor CSV</button>
+              <button type="button" class="btn-danger" id="btn-clear-history">${ICONS.trash} Hapus Riwayat</button>
+            </div>
           </div>
 
           <div class="stats-grid">
             <div class="stat-card">
-              <div class="stat-label">Omzet Hari Ini</div>
+              <div class="stat-label">Omzet Hari Ini (${todayCount} Trx)</div>
               <div class="stat-val" style="color:var(--brand-primary);">${formatRupiah(todayOmzet)}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Omzet Bulan Ini</div>
-              <div class="stat-val">${formatRupiah(monthOmzet)}</div>
+              <div class="stat-label">Total Omzet Keseluruhan</div>
+              <div class="stat-val">${formatRupiah(totalOmzet)}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Akumulasi Total</div>
-              <div class="stat-val" style="color:#0f172a;">${formatRupiah(totalAllOmzet)}</div>
+              <div class="stat-label">Cash vs Non-Tunai</div>
+              <div class="stat-val" style="font-size:0.95rem;">${formatRupiah(cashOmzet)} / ${formatRupiah(nonCashOmzet)}</div>
             </div>
           </div>
 
           <div class="card-panel">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-              <span style="font-weight:800;font-size:0.92rem;">Grafik Keuntungan & Omzet (7 Hari Terakhir)</span>
-              <span style="font-size:0.72rem;font-weight:700;color:var(--brand-primary);">Tren Harian</span>
-            </div>
-            <div class="profit-chart-wrap">
-              ${buildProfitChartSvg(allTx)}
-            </div>
+            <div style="font-weight:800;font-size:0.9rem;margin-bottom:6px;">Grafik Omzet 7 Hari Terakhir</div>
+            <div class="profit-chart-wrap">${barsSvg}</div>
           </div>
 
           <div class="card-panel">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-              <span style="font-weight:800;font-size:0.92rem;">Daftar Transaksi (${allTx.length})</span>
-              <span style="font-size:0.72rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:4px;">${ICONS.lock} Edit Terproteksi PIN</span>
-            </div>
-            <div>${rowsHtml}</div>
+            <div style="font-weight:800;font-size:0.9rem;margin-bottom:8px;">Daftar Transaksi (${allTx.length})</div>
+            ${txListHtml}
           </div>
         </div>
       `;
 
-      document.getElementById('btn-export-csv').onclick = () => {
-        if (allTx.length === 0) {
-          showToast('Tidak ada data transaksi untuk diekspor', 'error');
-          return;
-        }
-        const headers = ['No Struk', 'Hari', 'Tanggal', 'Jam', 'Tipe Pesanan', 'Info Meja/Antrean', 'Metode Bayar', 'Total', 'Bayar', 'Kembalian', 'Detail Item'];
-        const csvLines = [headers.join(',')];
-        allTx.forEach(t => {
-          const dt = t.dayName ? t : { ...t, ...formatDateTimePro(t.timestamp) };
-          const itemsStr = t.items.map(i => `${i.name} (${i.qty}x)`).join('; ');
-          const row = [
-            `"${t.receiptNo}"`,
-            `"${dt.dayName || ''}"`,
-            `"${dt.dateStr || ''}"`,
-            `"${dt.timeStr || ''}"`,
-            `"${t.orderType}"`,
-            `"${t.orderDetail || ''}"`,
-            `"${t.paymentMethod}"`,
-            t.total,
-            t.paidAmount,
-            t.changeAmount,
-            `"${itemsStr.replace(/"/g, '""')}"`
-          ];
-          csvLines.push(row.join(','));
-        });
-        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Laporan-Omzet-KADEALJU-${Date.now()}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Laporan CSV berhasil diunduh');
+      document.getElementById('btn-export-csv').onclick = exportTransactionsCsv;
+      document.getElementById('btn-clear-history').onclick = () => {
+        showConfirmModal('Hapus Semua Riwayat?', 'Semua catatan transaksi dan omzet akan dihapus permanen.', () => {
+          setStorage(DB_KEYS.TRANSACTIONS, []);
+          writeBackupToLinkedFolder(true);
+          showToast('Riwayat transaksi berhasil dihapus');
+          renderHistoryView();
+        }, 'Ya, Hapus', true);
       };
 
-      viewport.querySelectorAll('[data-view-tx]').forEach(btn => {
+      viewport.querySelectorAll('[data-reprint]').forEach(btn => {
         btn.onclick = () => {
-          const tx = allTx.find(t => t.id === btn.dataset.viewTx);
+          const tx = allTx.find(t => t.id === btn.dataset.reprint);
           if (!tx) return;
           openModal(`
-            <div style="display:flex;flex-direction:column;align-items:center;">
-              ${buildThermalReceiptHTML(tx)}
-              <div style="display:flex;gap:10px;width:100%;margin-top:16px;">
-                <button type="button" class="btn-primary" id="modal-reprint-btn" style="flex:1;">${ICONS.printer} Cetak Ulang</button>
-                <button type="button" class="btn-secondary" id="modal-close-tx" style="flex:1;">Tutup</button>
+            <div>
+              <h3 style="font-size:1rem;font-weight:800;margin-bottom:8px;text-align:center;">Struk ${escapeHtml(tx.receiptNo)}</h3>
+              <div class="receipt-preview-wrapper" style="padding:8px 0;">
+                ${buildThermalReceiptHTML(tx)}
               </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                <button type="button" class="btn-primary" id="modal-reprint-now">${ICONS.printer} Cetak 58mm</button>
+                <button type="button" class="btn-secondary" id="modal-dl-now">${ICONS.download} Download</button>
+              </div>
+              <button type="button" class="btn-secondary" id="modal-close-reprint" style="width:100%;margin-top:8px;">Tutup</button>
             </div>
           `);
-          document.getElementById('modal-reprint-btn').onclick = () => executeThermalPrint(tx);
-          document.getElementById('modal-close-tx').onclick = closeModal;
+          document.getElementById('modal-reprint-now').onclick = () => executeThermalPrint(tx);
+          document.getElementById('modal-dl-now').onclick = () => downloadReceiptAsImage(tx);
+          document.getElementById('modal-close-reprint').onclick = closeModal;
         };
       });
 
-      viewport.querySelectorAll('[data-edit-tx]').forEach(btn => {
+      viewport.querySelectorAll('[data-del-tx]').forEach(btn => {
         btn.onclick = () => {
-          const tx = allTx.find(t => t.id === btn.dataset.editTx);
-          if (!tx) return;
-          promptAdminPin6ForTx(tx.id);
+          const id = btn.dataset.delTx;
+          showConfirmModal('Hapus Transaksi?', 'Transaksi ini akan dihapus dari laporan omzet.', () => {
+            const next = getStorage(DB_KEYS.TRANSACTIONS, []).filter(t => t.id !== id);
+            setStorage(DB_KEYS.TRANSACTIONS, next);
+            writeBackupToLinkedFolder(true);
+            showToast('Transaksi dihapus');
+            renderHistoryView();
+          }, 'Hapus', true);
         };
       });
     }
 
-    function promptAdminPin6ForTx(txId) {
-      const existingAdminHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
-      if (!existingAdminHash) {
-        openModal(`
-          <div style="text-align:center;">
-            <div style="width:48px;height:48px;border-radius:14px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
-              ${ICONS.shield}
-            </div>
-            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Buat PIN Rahasia 6 Digit</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;">Belum ada PIN Rahasia. Buat PIN 6 digit baru untuk melindungi edit/hapus transaksi.</p>
-            <input type="password" id="setup-admin-pin6-1" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;font-weight:800;margin-bottom:10px;" placeholder="PIN 6 Digit" autocomplete="off">
-            <input type="password" id="setup-admin-pin6-2" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;font-weight:800;" placeholder="Ulangi PIN" autocomplete="off">
-            <div style="display:flex;gap:10px;margin-top:16px;">
-              <button type="button" class="btn-secondary" id="btn-cancel-setup6" style="flex:1;">Batal</button>
-              <button type="button" class="btn-primary" id="btn-save-setup6" style="flex:1;">Simpan & Lanjut</button>
-            </div>
-          </div>
-        `);
-        document.getElementById('btn-cancel-setup6').onclick = closeModal;
-        document.getElementById('btn-save-setup6').onclick = async () => {
-          const p1 = document.getElementById('setup-admin-pin6-1').value.trim();
-          const p2 = document.getElementById('setup-admin-pin6-2').value.trim();
-          if (!/^\d{6}$/.test(p1)) {
-            showToast('PIN Rahasia harus 6 digit angka', 'error');
-            return;
-          }
-          if (p1 !== p2) {
-            showToast('Konfirmasi PIN tidak cocok', 'error');
-            return;
-          }
-          const salt = generateRandomSalt();
-          const hash = await hashPinSecure(p1, salt);
-          setStorage(DB_KEYS.ADMIN_PIN_SALT, salt);
-          setStorage(DB_KEYS.ADMIN_PIN_HASH, hash);
-          showToast('PIN Rahasia 6 digit berhasil dibuat');
-          openEditTransactionModal(txId);
-        };
+    function exportTransactionsCsv() {
+      const txs = getStorage(DB_KEYS.TRANSACTIONS, []);
+      if (txs.length === 0) {
+        showToast('Belum ada transaksi untuk diekspor', 'error');
         return;
       }
-
-      openModal(`
-        <div style="text-align:center;">
-          <div style="width:48px;height:48px;border-radius:14px;background:var(--brand-primary-soft);color:var(--brand-primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
-            ${ICONS.lock}
-          </div>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Verifikasi PIN Rahasia</h3>
-          <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:16px;">Masukkan 6 Digit PIN Rahasia untuk mengedit atau menghapus detail transaksi.</p>
-          <input type="password" id="verify-admin-pin6-input" maxlength="6" inputmode="numeric" class="form-control" style="text-align:center;font-family:var(--font-mono);font-size:1.35rem;letter-spacing:0.35em;font-weight:800;" placeholder="••••••" autocomplete="off">
-          <div style="display:flex;gap:10px;margin-top:18px;">
-            <button type="button" class="btn-secondary" id="btn-cancel-pin6" style="flex:1;">Batal</button>
-            <button type="button" class="btn-primary" id="btn-submit-pin6" style="flex:1;">Buka Akses</button>
-          </div>
-        </div>
-      `);
-
-      const inputEl = document.getElementById('verify-admin-pin6-input');
-      inputEl.focus();
-
-      const verifyAction = async () => {
-        const val = inputEl.value.trim();
-        if (!/^\d{6}$/.test(val)) {
-          showToast('PIN Rahasia harus 6 digit angka', 'error');
-          return;
-        }
-        const salt = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
-        const enteredHash = await hashPinSecure(val, salt);
-        const savedHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
-        if (enteredHash === savedHash) {
-          showToast('Akses disetujui');
-          openEditTransactionModal(txId);
-        } else {
-          inputEl.value = '';
-          inputEl.focus();
-          showToast('PIN Rahasia 6 digit salah!', 'error');
-        }
-      };
-
-      document.getElementById('btn-cancel-pin6').onclick = closeModal;
-      document.getElementById('btn-submit-pin6').onclick = verifyAction;
-      inputEl.onkeydown = (e) => {
-        if (e.key === 'Enter') verifyAction();
-      };
-    }
-
-    function openEditTransactionModal(txId) {
-      const allTx = getStorage(DB_KEYS.TRANSACTIONS, []);
-      const tx = allTx.find(t => t.id === txId);
-      if (!tx) return;
-
-      const draft = JSON.parse(JSON.stringify(tx));
-      const dtLocalVal = toLocalDatetimeInputVal(draft.timestamp);
-
-      const renderModalContent = () => {
-        const newTotal = draft.items.reduce((sum, it) => sum + (Number(it.price) * Number(it.qty)), 0);
-        const itemsListHtml = draft.items.map((it, idx) => `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border-color);">
-            <div style="flex:1;min-width:0;">
-              <div style="font-weight:700;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
-              <div style="font-size:0.75rem;color:var(--text-secondary);">${formatRupiah(it.price)}</div>
-            </div>
-            <div class="qty-controls" style="width:102px;">
-              <button type="button" class="qty-btn minus" data-tx-dec="${idx}" style="width:28px;height:28px;">−</button>
-              <span class="qty-val" style="font-size:0.84rem;">${it.qty}</span>
-              <button type="button" class="qty-btn plus" data-tx-inc="${idx}" style="width:28px;height:28px;">+</button>
-            </div>
-          </div>
-        `).join('');
-
-        openModal(`
-          <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-              <h3 style="font-size:1rem;font-weight:800;">Edit Detail Transaksi</h3>
-              <span style="font-family:var(--font-mono);font-size:0.76rem;font-weight:700;color:var(--brand-primary);">${escapeHtml(draft.receiptNo)}</span>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Hari, Tanggal & Jam Transaksi</label>
-              <input type="datetime-local" id="edit-tx-datetime" class="form-control" value="${dtLocalVal}">
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div class="form-group">
-                <label class="form-label">Tipe Pesanan</label>
-                <select id="edit-tx-ordertype" class="form-control">
-                  <option value="Makan di Tempat" ${draft.orderType === 'Makan di Tempat' ? 'selected' : ''}>Makan di Tempat</option>
-                  <option value="Dibungkus" ${draft.orderType === 'Dibungkus' ? 'selected' : ''}>Dibungkus</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Metode Pembayaran</label>
-                <select id="edit-tx-method" class="form-control">
-                  <option value="Cash" ${draft.paymentMethod === 'Cash' ? 'selected' : ''}>Cash</option>
-                  <option value="Transfer (TF)" ${draft.paymentMethod === 'Transfer (TF)' ? 'selected' : ''}>Transfer (TF)</option>
-                  <option value="QRIS" ${draft.paymentMethod === 'QRIS' ? 'selected' : ''}>QRIS</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Rincian Item Pesanan</label>
-              <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:12px;padding:4px 12px;">
-                ${itemsListHtml || '<div style="padding:12px 0;font-size:0.8rem;color:var(--danger);text-align:center;">Tidak ada item tersisa</div>'}
-              </div>
-            </div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--brand-primary-soft);border-radius:12px;margin-bottom:16px;">
-              <span style="font-size:0.82rem;font-weight:700;color:#065f46;">Total Baru</span>
-              <span style="font-size:1.05rem;font-weight:800;color:#065f46;">${formatRupiah(newTotal)}</span>
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;gap:8px;">
-                <button type="button" class="btn-secondary" id="btn-cancel-edit-tx" style="flex:1;">Batal</button>
-                <button type="button" class="btn-primary" id="btn-save-edit-tx" style="flex:2;">Simpan Perubahan</button>
-              </div>
-              <button type="button" class="btn-danger" id="btn-delete-tx" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;">
-                ${ICONS.trash} Hapus Transaksi Ini Permanen
-              </button>
-            </div>
-          </div>
-        `);
-
-        document.querySelectorAll('[data-tx-inc]').forEach(b => {
-          b.onclick = () => {
-            const idx = Number(b.dataset.txInc);
-            draft.items[idx].qty += 1;
-            renderModalContent();
-          };
-        });
-
-        document.querySelectorAll('[data-tx-dec]').forEach(b => {
-          b.onclick = () => {
-            const idx = Number(b.dataset.txDec);
-            if (draft.items[idx].qty > 1) {
-              draft.items[idx].qty -= 1;
-            } else {
-              draft.items.splice(idx, 1);
-            }
-            renderModalContent();
-          };
-        });
-
-        document.getElementById('btn-cancel-edit-tx').onclick = closeModal;
-
-        document.getElementById('btn-save-edit-tx').onclick = () => {
-          if (draft.items.length === 0) {
-            showToast('Minimal harus ada 1 item, atau hapus transaksi', 'error');
-            return;
-          }
-          const dtVal = document.getElementById('edit-tx-datetime').value;
-          const parsedDate = dtVal ? new Date(dtVal) : new Date(draft.timestamp);
-          const dtFormatted = formatDateTimePro(parsedDate);
-          const updatedTotal = draft.items.reduce((sum, it) => sum + (Number(it.price) * Number(it.qty)), 0);
-
-          draft.timestamp = parsedDate.toISOString();
-          draft.dayName = dtFormatted.dayName;
-          draft.dateStr = dtFormatted.dateStr;
-          draft.timeStr = dtFormatted.timeStr;
-          draft.fullDateTime = dtFormatted.fullStr;
-          draft.orderType = document.getElementById('edit-tx-ordertype').value;
-          draft.paymentMethod = document.getElementById('edit-tx-method').value;
-          draft.total = updatedTotal;
-          if (draft.paidAmount < updatedTotal || draft.paymentMethod !== 'Cash') {
-            draft.paidAmount = updatedTotal;
-          }
-          draft.changeAmount = Math.max(0, draft.paidAmount - updatedTotal);
-
-          const latestList = getStorage(DB_KEYS.TRANSACTIONS, []);
-          const targetIdx = latestList.findIndex(t => t.id === txId);
-          if (targetIdx !== -1) {
-            latestList[targetIdx] = draft;
-            setStorage(DB_KEYS.TRANSACTIONS, latestList);
-          }
-          writeBackupToLinkedFolder(true);
-          closeModal();
-          showToast('Detail transaksi berhasil diperbarui');
-          renderHistoryView();
-        };
-
-        document.getElementById('btn-delete-tx').onclick = () => {
-          showConfirmModal('Hapus Transaksi Permanen?', `Transaksi ${draft.receiptNo} akan dihapus dari riwayat & laporan omzet.`, () => {
-            const latestList = getStorage(DB_KEYS.TRANSACTIONS, []).filter(t => t.id !== txId);
-            setStorage(DB_KEYS.TRANSACTIONS, latestList);
-            writeBackupToLinkedFolder(true);
-            showToast('Transaksi telah dihapus');
-            renderHistoryView();
-          }, 'Ya, Hapus', true);
-        };
-      };
-
-      renderModalContent();
-    }
-
-    function generateAppIconDataUrl(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#059669');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-      ctx.lineWidth = Math.max(2, size * 0.015);
-      ctx.strokeRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88);
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = size * 0.065;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      const s = size / 512;
-      ctx.beginPath();
-      ctx.moveTo(124 * s, 196 * s);
-      ctx.lineTo(340 * s, 196 * s);
-      ctx.lineTo(340 * s, 326 * s);
-      ctx.arcTo(340 * s, 392 * s, 274 * s, 392 * s, 66 * s);
-      ctx.lineTo(190 * s, 392 * s);
-      ctx.arcTo(124 * s, 392 * s, 124 * s, 326 * s, 66 * s);
-      ctx.closePath();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(340 * s, 212 * s);
-      ctx.lineTo(364 * s, 212 * s);
-      ctx.arc(364 * s, 272 * s, 60 * s, -Math.PI / 2, Math.PI / 2, false);
-      ctx.lineTo(340 * s, 332 * s);
-      ctx.stroke();
-
-      [176, 232, 288].forEach(x => {
-        ctx.beginPath();
-        ctx.moveTo(x * s, 114 * s);
-        ctx.lineTo(x * s, 152 * s);
-        ctx.stroke();
+      const header = ['No Struk', 'Hari', 'Tanggal', 'Jam', 'Tipe Pesanan', 'Detail', 'Metode', 'Total', 'Bayar', 'Kembali'];
+      const rows = txs.map(t => {
+        const dt = t.dayName ? t : { ...t, ...formatDateTimePro(t.timestamp) };
+        return [
+          t.receiptNo, dt.dayName || '', dt.dateStr || '', dt.timeStr || '',
+          t.orderType, t.orderDetail || '', t.paymentMethod, t.total, t.paidAmount, t.changeAmount
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
       });
-
-      return canvas.toDataURL('image/png');
-    }
-
-    function downloadGeneratedIcon(size) {
-      const dataUrl = generateAppIconDataUrl(size);
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `icon-${size}.png`;
+      a.href = url;
+      a.download = `Laporan-Omzet-KADEALJU-${Date.now()}.csv`;
       a.click();
-      showToast(`File icon-${size}.png berhasil diunduh`);
+      URL.revokeObjectURL(url);
+      showToast('Laporan CSV berhasil diunduh');
     }
 
     function renderSettingsView() {
       const viewport = document.getElementById('main-viewport');
-      const previewIconUrl = generateAppIconDataUrl(192);
-      const hasAdminPin = Boolean(getStorage(DB_KEYS.ADMIN_PIN_HASH, ''));
       const backupMeta = getStorage(DB_KEYS.DEVICE_BACKUP_META, { folderName: '', autoSave: false, lastSaved: '' });
+      const hasAdminPin = Boolean(getStorage(DB_KEYS.ADMIN_PIN_HASH, ''));
+      const licenseData = getStorage(DB_KEYS.LICENSE_DATA, null);
 
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Pengaturan Sistem & Keamanan</h2>
-              <p class="section-subtitle">Kelola PIN terenkripsi SHA-256, folder backup HP, & cadangan database</p>
+              <h2 class="section-title">Pengaturan & Keamanan</h2>
+              <p class="section-subtitle">PIN Kasir (4 Digit), PIN Admin (6 Digit), Lisensi, & Backup Lokal HP</p>
             </div>
           </div>
 
-          <div class="card-panel" style="border-color:#6ee7b7;">
-            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">Penyimpanan Backup ke Folder HP / File Perangkat</h3>
-            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">
-              Pilih folder sendiri di HP (misal buat folder <code>KADEAL-JU-BACKUP</code> di File Saya) agar data otomatis tersimpan ke memori HP. Jika cache browser terhapus, data tetap aman di folder HP.
+          <div class="card-panel">
+            <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;">Status Lisensi Perangkat</div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:10px;">
+              ${licenseData && licenseData.active
+                ? `Aktif • Bisnis: <strong>${escapeHtml(licenseData.businessName || '-')}</strong> • Tipe: <strong>${escapeHtml(licenseData.type || 'permanent')}</strong>${licenseData.expiresAt ? ` • Berakhir: ${new Date(licenseData.expiresAt).toLocaleString('id-ID')}` : ' • Selamanya'}`
+                : 'Belum teraktivasi'}
+            </div>
+            <button type="button" class="btn-secondary" id="btn-open-reactivate" style="font-size:0.8rem;">Ganti / Perbarui Kode Aktivasi</button>
+          </div>
+
+          <div class="card-panel">
+            <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;">Keamanan PIN Kasir & PIN Admin</div>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">
+              PIN Kasir (4 digit) untuk login harian. PIN Admin (6 digit) wajib diverifikasi untuk mengubah PIN, reset data, atau membuka kunci jam operasional.
             </p>
-            <div style="padding:11px 12px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border-color);font-size:0.78rem;margin-bottom:12px;">
-              <div><strong>Folder Terhubung:</strong> ${backupMeta.folderName ? `<span style="color:var(--brand-primary);font-weight:800;">${escapeHtml(backupMeta.folderName)}/KADEALJU-AutoBackup.json</span>` : '<span style="color:var(--text-muted);">Belum memilih folder HP</span>'}</div>
-              ${backupMeta.lastSaved ? `<div style="margin-top:3px;color:var(--text-secondary);"><strong>Backup Terakhir:</strong> ${escapeHtml(backupMeta.lastSaved)}</div>` : ''}
-            </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <button type="button" class="btn-primary" id="btn-link-phone-folder">${ICONS.folder} Pilih / Buat Folder Backup di HP</button>
-              <button type="button" class="btn-secondary" id="btn-export-backup">${ICONS.download} Simpan File Backup (.json)</button>
-              <label class="btn-secondary" style="cursor:pointer;">
-                ${ICONS.upload} Pulihkan dari File HP (.json)
-                <input type="file" id="input-import-backup" accept=".json" class="hidden">
-              </label>
+              <button type="button" class="btn-secondary" id="btn-change-pin">${ICONS.lock} Ubah PIN Kasir (4 Digit)</button>
+              <button type="button" class="btn-secondary" id="btn-setup-admin-pin">${ICONS.shield} ${hasAdminPin ? 'Ubah PIN Admin (6 Digit)' : 'Atur PIN Admin (6 Digit)'}</button>
             </div>
           </div>
 
           <div class="card-panel">
-            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">Ubah PIN Kasir (4 Digit)</h3>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">Wajib memasukkan PIN Kasir lama untuk memverifikasi perubahan.</p>
-            <div class="form-group">
-              <label class="form-label">PIN Kasir Lama (4 Digit)</label>
-              <input type="password" id="old-pin-input" maxlength="4" inputmode="numeric" class="form-control" placeholder="••••">
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div class="form-group">
-                <label class="form-label">PIN Kasir Baru</label>
-                <input type="password" id="new-pin-input" maxlength="4" inputmode="numeric" class="form-control" placeholder="••••">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Konfirmasi PIN Baru</label>
-                <input type="password" id="confirm-pin-input" maxlength="4" inputmode="numeric" class="form-control" placeholder="••••">
-              </div>
-            </div>
-            <button type="button" class="btn-primary" id="btn-change-pin">Simpan PIN Kasir Baru</button>
-          </div>
-
-          <div class="card-panel">
-            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">${hasAdminPin ? 'Ubah' : 'Buat'} PIN Admin (6 Digit)</h3>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">Digunakan untuk mengunci fitur Edit/Hapus Detail Transaksi serta Kunci Kasir (Jam Operasional).</p>
-            ${hasAdminPin ? `
-              <div class="form-group">
-                <label class="form-label">PIN Admin Lama (6 Digit)</label>
-                <input type="password" id="old-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
-              </div>
-            ` : ''}
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div class="form-group">
-                <label class="form-label">PIN Admin Baru (6 Digit)</label>
-                <input type="password" id="new-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Konfirmasi PIN Admin Baru</label>
-                <input type="password" id="confirm-admin-pin-input" maxlength="6" inputmode="numeric" class="form-control" placeholder="••••••">
-              </div>
-            </div>
-            <button type="button" class="btn-primary" id="btn-change-admin-pin">Simpan PIN Admin 6 Digit</button>
-          </div>
-
-          <div class="card-panel">
-            <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:6px;">Generator Icon App & Favicon (GitHub PWA)</h3>
-            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Unduh ikon PNG resmi lalu unggah ke folder <code>assets/</code> di repositori GitHub Anda.</p>
-            <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:12px;border-radius:14px;background:var(--bg-elevated);border:1px solid var(--border-color);">
-              <img src="${previewIconUrl}" alt="Icon App" style="width:64px;height:64px;border-radius:16px;box-shadow:var(--shadow-sm);">
-              <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.45;">
-                <strong>Target Path GitHub:</strong><br>
-                • <code>assets/Favicon Kadeal JU.jpeg</code> (Aktif)<br>
-                • <code>assets/icon-192.png</code> & <code>assets/icon-512.png</code>
-              </div>
-            </div>
+            <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;">Backup Otomatis ke Penyimpanan HP</div>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:10px;">
+              Folder terhubung: <strong>${escapeHtml(backupMeta.folderName || 'Belum dipilih (Download otomatis ke HP)')}</strong><br>
+              Backup terakhir: <strong>${escapeHtml(backupMeta.lastSaved || 'Belum pernah')}</strong>
+            </p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <button type="button" class="btn-secondary" id="btn-dl-icon-192">${ICONS.download} Unduh icon-192.png</button>
-              <button type="button" class="btn-secondary" id="btn-dl-icon-512">${ICONS.download} Unduh icon-512.png</button>
+              <button type="button" class="btn-primary" id="btn-link-phone-folder">${ICONS.folder} Pilih Folder Backup HP</button>
+              <button type="button" class="btn-secondary" id="btn-export-backup">${ICONS.download} Backup JSON Sekarang</button>
+              <button type="button" class="btn-secondary" id="btn-import-backup-trigger">${ICONS.upload} Restore JSON</button>
+              <input type="file" id="input-import-backup" accept="application/json" class="hidden">
             </div>
           </div>
 
-          <div class="card-panel" style="border-color:#fecdd3;">
-            <h3 style="font-size:0.95rem;font-weight:800;color:var(--danger);margin-bottom:6px;">Sesi Kasir</h3>
-            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Kunci layar aplikasi kasir saat pergantian shift.</p>
-            <button type="button" class="btn-danger" id="btn-settings-logout" style="display:inline-flex;align-items:center;gap:6px;">${ICONS.lock} Log Out Sekarang</button>
+          <div class="card-panel">
+            <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;color:var(--danger);">Zona Reset Data</div>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">
+              Hapus seluruh transaksi, meja, dan kembalikan menu ke bawaan pabrik (memerlukan PIN Admin 6 digit).
+            </p>
+            <button type="button" class="btn-danger" id="btn-factory-reset">${ICONS.trash} Reset Pabrik (Wajib PIN Admin)</button>
           </div>
         </div>
       `;
 
+      document.getElementById('btn-open-reactivate').onclick = () => {
+        showActivationGate('Masukkan kode aktivasi baru untuk memperbarui lisensi.');
+      };
+
+      document.getElementById('btn-change-pin').onclick = () => {
+        promptAdminPin6Action(
+          'Verifikasi PIN Admin',
+          'Masukkan PIN Admin 6 digit untuk mengubah PIN Kasir (4 digit).',
+          () => {
+            state.pinMode = 'setup1';
+            state.setupTempPin = '';
+            state.pinInput = '';
+            updatePinScreenPrompts();
+            document.getElementById('pin-screen').classList.remove('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+          }
+        );
+      };
+
+      document.getElementById('btn-setup-admin-pin').onclick = () => {
+        if (!hasAdminPin) {
+          openAdminPinSetupModal(false);
+        } else {
+          promptAdminPin6Action(
+            'Verifikasi PIN Admin Lama',
+            'Masukkan PIN Admin 6 digit saat ini untuk menggantinya.',
+            () => openAdminPinSetupModal(true)
+          );
+        }
+      };
+
       document.getElementById('btn-link-phone-folder').onclick = connectPhoneBackupFolder;
-
-      document.getElementById('btn-change-pin').onclick = async () => {
-        const oldPin = document.getElementById('old-pin-input').value.trim();
-        const p1 = document.getElementById('new-pin-input').value.trim();
-        const p2 = document.getElementById('confirm-pin-input').value.trim();
-        if (!/^\d{4}$/.test(oldPin)) {
-          showToast('Masukkan 4 digit PIN Kasir lama', 'error');
-          return;
-        }
-        const currentSalt = getStorage(DB_KEYS.PIN_SALT, '');
-        const oldHash = await hashPinSecure(oldPin, currentSalt);
-        const currentSavedHash = getStorage(DB_KEYS.PIN_HASH, '');
-        if (oldHash !== currentSavedHash) {
-          showToast('PIN Kasir lama tidak sesuai!', 'error');
-          return;
-        }
-        if (!/^\d{4}$/.test(p1)) {
-          showToast('PIN Kasir baru harus 4 digit angka', 'error');
-          return;
-        }
-        if (p1 !== p2) {
-          showToast('Konfirmasi PIN Kasir baru tidak cocok', 'error');
-          return;
-        }
-        const newSalt = generateRandomSalt();
-        const newHash = await hashPinSecure(p1, newSalt);
-        setStorage(DB_KEYS.PIN_SALT, newSalt);
-        setStorage(DB_KEYS.PIN_HASH, newHash);
-        document.getElementById('old-pin-input').value = '';
-        document.getElementById('new-pin-input').value = '';
-        document.getElementById('confirm-pin-input').value = '';
-        showToast('PIN Kasir berhasil diperbarui dengan aman');
-      };
-
-      document.getElementById('btn-change-admin-pin').onclick = async () => {
-        const p1 = document.getElementById('new-admin-pin-input').value.trim();
-        const p2 = document.getElementById('confirm-admin-pin-input').value.trim();
-        if (hasAdminPin) {
-          const oldPin6 = document.getElementById('old-admin-pin-input').value.trim();
-          if (!/^\d{6}$/.test(oldPin6)) {
-            showToast('Masukkan 6 digit PIN Admin lama', 'error');
-            return;
-          }
-          const currentSalt6 = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
-          const oldHash6 = await hashPinSecure(oldPin6, currentSalt6);
-          const currentSavedHash6 = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
-          if (oldHash6 !== currentSavedHash6) {
-            showToast('PIN Admin lama tidak sesuai!', 'error');
-            return;
-          }
-        }
-        if (!/^\d{6}$/.test(p1)) {
-          showToast('PIN Admin baru harus 6 digit angka', 'error');
-          return;
-        }
-        if (p1 !== p2) {
-          showToast('Konfirmasi PIN Admin baru tidak cocok', 'error');
-          return;
-        }
-        const newSalt6 = generateRandomSalt();
-        const newHash6 = await hashPinSecure(p1, newSalt6);
-        setStorage(DB_KEYS.ADMIN_PIN_SALT, newSalt6);
-        setStorage(DB_KEYS.ADMIN_PIN_HASH, newHash6);
-        showToast('PIN Admin 6 digit berhasil disimpan');
-        renderSettingsView();
-      };
-
-      document.getElementById('btn-dl-icon-192').onclick = () => downloadGeneratedIcon(192);
-      document.getElementById('btn-dl-icon-512').onclick = () => downloadGeneratedIcon(512);
-
       document.getElementById('btn-export-backup').onclick = () => {
-        downloadDeviceBackupFile(`Backup-KADEALJU-${Date.now()}.json`);
-        showToast('File backup JSON berhasil diunduh ke HP');
-        renderSettingsView();
+        downloadDeviceBackupFile();
+        showToast('Backup JSON berhasil diunduh ke HP');
       };
 
-      document.getElementById('input-import-backup').onchange = (e) => {
-        const file = e.target.files[0];
+      const importInp = document.getElementById('input-import-backup');
+      document.getElementById('btn-import-backup-trigger').onclick = () => importInp.click();
+      importInp.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
           try {
             const parsed = JSON.parse(ev.target.result);
             applyImportedBackupData(parsed);
-            showToast('Data berhasil dipulihkan dari file HP!');
-            renderSettingsView();
+            showToast('Data backup berhasil dipulihkan');
+            renderApp();
           } catch (err) {
             showToast('File backup tidak valid', 'error');
           }
@@ -5891,40 +5604,301 @@
         reader.readAsText(file);
       };
 
-      document.getElementById('btn-settings-logout').onclick = logoutKasir;
+      document.getElementById('btn-factory-reset').onclick = () => {
+        promptAdminPin6Action(
+          'Konfirmasi Reset Pabrik',
+          'Masukkan PIN Admin 6 digit untuk menghapus seluruh data transaksi, meja, dan pengaturan.',
+          () => {
+            const keepPinHash = localStorage.getItem(DB_KEYS.PIN_HASH);
+            const keepPinSalt = localStorage.getItem(DB_KEYS.PIN_SALT);
+            const keepAdminHash = localStorage.getItem(DB_KEYS.ADMIN_PIN_HASH);
+            const keepAdminSalt = localStorage.getItem(DB_KEYS.ADMIN_PIN_SALT);
+            const keepLic = localStorage.getItem(DB_KEYS.LICENSE_DATA);
+            localStorage.clear();
+            if (keepPinHash) localStorage.setItem(DB_KEYS.PIN_HASH, keepPinHash);
+            if (keepPinSalt) localStorage.setItem(DB_KEYS.PIN_SALT, keepPinSalt);
+            if (keepAdminHash) localStorage.setItem(DB_KEYS.ADMIN_PIN_HASH, keepAdminHash);
+            if (keepAdminSalt) localStorage.setItem(DB_KEYS.ADMIN_PIN_SALT, keepAdminSalt);
+            if (keepLic) localStorage.setItem(DB_KEYS.LICENSE_DATA, keepLic);
+            setStorage(DB_KEYS.LOGGED_IN, true);
+            initStorage();
+            state.cart = [];
+            state.posStep = 'Makanan';
+            showToast('Reset pabrik selesai');
+            renderApp();
+          }
+        );
+      };
+    }
+
+    function openAdminPinSetupModal(isChange) {
+      openModal(`
+        <div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">${isChange ? 'Ubah PIN Admin (6 Digit)' : 'Atur PIN Admin (6 Digit)'}</h3>
+          <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Gunakan 6 digit angka rahasia khusus pemilik/admin.</p>
+          <div class="form-group">
+            <label class="form-label">PIN Admin Baru (6 Digit)</label>
+            <input type="password" id="adm-pin-1" class="form-control" inputmode="numeric" maxlength="6" style="text-align:center;font-family:var(--font-mono);font-size:1.25rem;letter-spacing:0.35em;" placeholder="••••••">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Konfirmasi PIN Admin (6 Digit)</label>
+            <input type="password" id="adm-pin-2" class="form-control" inputmode="numeric" maxlength="6" style="text-align:center;font-family:var(--font-mono);font-size:1.25rem;letter-spacing:0.35em;" placeholder="••••••">
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn-secondary" id="adm-pin-cancel">Batal</button>
+            <button type="button" class="btn-primary" id="adm-pin-save">Simpan PIN Admin</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('adm-pin-cancel').onclick = closeModal;
+      document.getElementById('adm-pin-save').onclick = async () => {
+        const p1 = document.getElementById('adm-pin-1').value.trim();
+        const p2 = document.getElementById('adm-pin-2').value.trim();
+        if (!/^\d{6}$/.test(p1)) {
+          showToast('PIN Admin harus tepat 6 digit angka', 'error');
+          return;
+        }
+        if (p1 !== p2) {
+          showToast('Konfirmasi PIN Admin tidak cocok', 'error');
+          return;
+        }
+        const salt = generateRandomSalt();
+        const hash = await hashPinSecure(p1, salt);
+        setStorage(DB_KEYS.ADMIN_PIN_SALT, salt);
+        setStorage(DB_KEYS.ADMIN_PIN_HASH, hash);
+        closeModal();
+        showToast('PIN Admin 6 digit berhasil disimpan');
+        if (state.activeView === 'settings') renderSettingsView();
+      };
+    }
+
+    function promptAdminPin6Action(title, subtitle, onVerified) {
+      const savedHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
+      const savedSalt = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
+
+      if (!savedHash) {
+        openModal(`
+          <div>
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">PIN Admin Belum Diatur</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;">
+              Buat <strong>PIN Admin (6 Digit)</strong> terlebih dahulu untuk mengunci fitur sensitif seperti kunci jam operasional & reset pabrik.
+            </p>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+              <button type="button" class="btn-secondary" id="btn-cancel-no-admin">Batal</button>
+              <button type="button" class="btn-primary" id="btn-go-setup-admin">Buat PIN Admin (6 Digit)</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('btn-cancel-no-admin').onclick = closeModal;
+        document.getElementById('btn-go-setup-admin').onclick = () => {
+          closeModal();
+          openAdminPinSetupModal(false);
+        };
+        return;
+      }
+
+      openModal(`
+        <div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">${escapeHtml(title)}</h3>
+          <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">${escapeHtml(subtitle)}</p>
+          <div class="form-group">
+            <label class="form-label">PIN Admin (6 Digit)</label>
+            <input type="password" id="verify-admin-pin-inp" class="form-control" inputmode="numeric" maxlength="6" style="text-align:center;font-family:var(--font-mono);font-size:1.3rem;letter-spacing:0.35em;" placeholder="••••••" autocomplete="off">
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button type="button" class="btn-secondary" id="verify-admin-cancel">Batal</button>
+            <button type="button" class="btn-primary" id="verify-admin-ok">Verifikasi</button>
+          </div>
+        </div>
+      `);
+
+      const inp = document.getElementById('verify-admin-pin-inp');
+      if (inp) inp.focus();
+      document.getElementById('verify-admin-cancel').onclick = closeModal;
+
+      const doVerify = async () => {
+        const val = (inp ? inp.value : '').trim();
+        if (!/^\d{6}$/.test(val)) {
+          showToast('Masukkan 6 digit angka PIN Admin', 'error');
+          return;
+        }
+        const computed = await hashPinSecure(val, savedSalt || '');
+        if (computed !== savedHash) {
+          showToast('PIN Admin salah', 'error');
+          return;
+        }
+        closeModal();
+        if (typeof onVerified === 'function') onVerified();
+      };
+
+      document.getElementById('verify-admin-ok').onclick = doVerify;
+      if (inp) {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') doVerify();
+        });
+      }
     }
 
     function renderDeveloperView() {
       const viewport = document.getElementById('main-viewport');
+      const waNumber = '6285369082889';
+      const waText = encodeURIComponent('Halo Dev. Kael, saya ingin bertanya / meminta bantuan terkait aplikasi KADEAL JU POS.');
+
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Developer & Dukungan Teknis</h2>
-              <p class="section-subtitle">Informasi pengembang sistem POS KADEAL JU</p>
+              <h2 class="section-title">Developer</h2>
+              <p class="section-subtitle">Informasi pengembang & layanan dukungan teknis</p>
             </div>
           </div>
 
           <div class="card-panel" style="text-align:center;padding:28px 20px;">
-            <div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#0f172a 0%,#059669 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 10px 24px rgba(5,150,105,0.28);">
+            <div class="pin-brand-badge" style="margin-bottom:14px;">
               ${ICONS.shield}
             </div>
-            <h3 style="font-size:1.15rem;font-weight:800;color:var(--text-primary);">Dev. Kael</h3>
-            <p style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;max-width:360px;margin-left:auto;margin-right:auto;">
-              Lead System Architect & Web POS Engineer. Hubungi langsung via WhatsApp untuk bantuan teknis, pembaruan fitur, atau kustomisasi sistem.
-            </p>
+            <h3 style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;">Dev. Kael</h3>
+            <p style="font-size:0.86rem;color:var(--text-secondary);margin-top:4px;">Creator & Architect of KADEAL JU POS</p>
 
-            <div style="margin:18px auto;padding:12px 16px;background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:14px;max-width:300px;font-family:var(--font-mono);font-weight:700;font-size:0.95rem;color:var(--text-primary);">
-              0853-6908-2889
+            <div style="margin:18px auto;max-width:360px;text-align:left;background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:16px;padding:14px;font-size:0.84rem;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-secondary);">WhatsApp</span>
+                <strong>0853-6908-2889</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-secondary);">Arsitektur</span>
+                <strong>100% Offline PWA</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-secondary);">Dukungan Cetak</span>
+                <strong>Thermal 58mm</strong>
+              </div>
             </div>
 
-            <a href="https://wa.me/6285369082889?text=Halo%20Dev.%20Kael,%20saya%20pengguna%20aplikasi%20POS%20KADEAL%20JU." target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;padding:14px 24px;font-size:0.95rem;">
-              ${ICONS.whatsapp}
-              <span>Chat WhatsApp Developer</span>
+            <a href="https://wa.me/${waNumber}?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;width:100%;max-width:360px;padding:14px;">
+              ${ICONS.whatsapp} <span>Hubungi WhatsApp Developer</span>
             </a>
           </div>
         </div>
       `;
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('custom-modal');
+      document.getElementById('custom-modal-content').innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function showConfirmModal(title, message, onConfirm, confirmText = 'Ya, Lanjutkan', isDanger = false) {
+      openModal(`
+        <div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">${escapeHtml(title)}</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:18px;">${escapeHtml(message)}</p>
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button type="button" class="btn-secondary" id="modal-cancel-btn">Batal</button>
+            <button type="button" class="${isDanger ? 'btn-danger' : 'btn-primary'}" id="modal-confirm-btn">${escapeHtml(confirmText)}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('modal-cancel-btn').onclick = closeModal;
+      document.getElementById('modal-confirm-btn').onclick = () => {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast-item ${type}`;
+      const iconSvg = type === 'error'
+        ? ICONS.alertCircle
+        : (type === 'warning' ? ICONS.warningTriangle : (type === 'info' ? ICONS.infoCircle : ICONS.checkCircle));
+      el.innerHTML = `<div class="toast-icon-badge">${iconSvg}</div><div style="flex:1;line-height:1.35;">${escapeHtml(message)}</div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function formatDateTimePro(dateInput) {
+      const d = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
+      const validDate = Number.isNaN(d.getTime()) ? new Date() : d;
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const dayName = days[validDate.getDay()];
+      const dd = String(validDate.getDate()).padStart(2, '0');
+      const mm = months[validDate.getMonth()];
+      const yyyy = validDate.getFullYear();
+      const hh = String(validDate.getHours()).padStart(2, '0');
+      const min = String(validDate.getMinutes()).padStart(2, '0');
+      const ss = String(validDate.getSeconds()).padStart(2, '0');
+      const dateStr = `${dd} ${mm} ${yyyy}`;
+      const timeStr = `${hh}:${min}:${ss}`;
+      return {
+        dayName,
+        dateStr,
+        timeStr,
+        fullStr: `${dayName}, ${dateStr} • ${timeStr}`
+      };
+    }
+
+    function startRealtimeClock() {
+      const updateClock = () => {
+        const el = document.getElementById('live-clock-text');
+        if (el) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          el.textContent = `${hh}:${mm}:${ss}`;
+        }
+        enforceScheduleLockIfNeeded();
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    function initKeepScreenAwake() {
+      let wakeLock = null;
+      const requestLock = async () => {
+        try {
+          if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+            wakeLock = await navigator.wakeLock.request('screen');
+          }
+        } catch (e) {}
+      };
+      requestLock();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') requestLock();
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function getMenuPlaceholderSvg(label) {
+      const safe = escapeHtml((label || 'Menu').slice(0, 16));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="225" viewBox="0 0 300 225"><rect width="300" height="225" fill="#ecfdf5"/><circle cx="150" cy="96" r="42" fill="#a7f3d0"/><path d="M126 102h48v10a20 20 0 0 1-20 20h-8a20 20 0 0 1-20-20v-10z" fill="#059669"/><text x="150" y="176" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#065f46">${safe}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
     function openDrawer() {
@@ -5937,110 +5911,240 @@
       document.getElementById('drawer-backdrop').classList.remove('open');
     }
 
-    function logoutKasir() {
-      closeDrawer();
-      showConfirmModal('Kunci Aplikasi Kasir?', 'Anda harus memasukkan PIN 4 digit untuk kembali masuk.', () => {
-        setStorage(DB_KEYS.LOGGED_IN, false);
-        state.pinInput = '';
-        state.pinMode = 'login';
-        state.cashierLockUnlocked = false;
-        updatePinScreenPrompts();
-        updatePinDots();
-        document.getElementById('app-shell').classList.add('hidden');
-        document.getElementById('pin-screen').classList.remove('hidden');
-      }, 'Log Out', true);
+    function updatePinDots(isError = false) {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < state.pinInput.length);
+        dot.classList.toggle('error', isError);
+      });
     }
 
-    function lockWebZoom() {
-      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-      document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
-      document.addEventListener('touchmove', (e) => {
-        if (e.touches && e.touches.length > 1) {
-          e.preventDefault();
+    function updatePinScreenPrompts() {
+      const titleEl = document.getElementById('pin-screen-title');
+      const subEl = document.getElementById('pin-screen-subtitle');
+      if (state.pinMode === 'setup1') {
+        titleEl.textContent = 'Buat PIN Kasir Baru';
+        subEl.textContent = 'Masukkan 4 digit angka PIN kasir';
+      } else if (state.pinMode === 'setup2') {
+        titleEl.textContent = 'Konfirmasi PIN Kasir';
+        subEl.textContent = 'Masukkan kembali 4 digit PIN yang sama';
+      } else {
+        titleEl.textContent = 'KADEAL JU POS';
+        subEl.textContent = 'Masukkan 4 Digit PIN Kasir';
+      }
+    }
+
+    async function handlePinKey(key) {
+      if (key === 'clear') {
+        state.pinInput = '';
+        updatePinDots(false);
+        return;
+      }
+      if (key === 'back') {
+        state.pinInput = state.pinInput.slice(0, -1);
+        updatePinDots(false);
+        return;
+      }
+      if (state.pinInput.length >= 4) return;
+      state.pinInput += key;
+      updatePinDots(false);
+
+      if (state.pinInput.length === 4) {
+        const entered = state.pinInput;
+        if (state.pinMode === 'setup1') {
+          state.setupTempPin = entered;
+          state.pinInput = '';
+          state.pinMode = 'setup2';
+          updatePinScreenPrompts();
+          updatePinDots(false);
+          showToast('Masukkan ulang PIN untuk konfirmasi');
+        } else if (state.pinMode === 'setup2') {
+          if (entered === state.setupTempPin) {
+            const salt = generateRandomSalt();
+            const hash = await hashPinSecure(entered, salt);
+            setStorage(DB_KEYS.PIN_SALT, salt);
+            setStorage(DB_KEYS.PIN_HASH, hash);
+            setStorage(DB_KEYS.LOGGED_IN, true);
+            state.pinInput = '';
+            state.setupTempPin = '';
+            state.pinMode = 'login';
+            document.getElementById('pin-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            showToast('PIN Kasir berhasil dibuat!');
+            requestAutoFullscreen();
+            renderApp();
+          } else {
+            updatePinDots(true);
+            showToast('PIN tidak cocok, ulangi dari awal', 'error');
+            setTimeout(() => {
+              state.pinInput = '';
+              state.setupTempPin = '';
+              state.pinMode = 'setup1';
+              updatePinScreenPrompts();
+              updatePinDots(false);
+            }, 450);
+          }
+        } else {
+          const savedHash = getStorage(DB_KEYS.PIN_HASH, '');
+          const savedSalt = getStorage(DB_KEYS.PIN_SALT, '');
+          const computed = await hashPinSecure(entered, savedSalt || '');
+          if (computed === savedHash) {
+            setStorage(DB_KEYS.LOGGED_IN, true);
+            state.pinInput = '';
+            updatePinDots(false);
+            document.getElementById('pin-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            showToast('Selamat datang kembali!');
+            requestAutoFullscreen();
+            renderApp();
+          } else {
+            updatePinDots(true);
+            showToast('PIN Kasir salah', 'error');
+            setTimeout(() => {
+              state.pinInput = '';
+              updatePinDots(false);
+            }, 450);
+          }
         }
-      }, { passive: false });
-      document.addEventListener('wheel', (e) => {
-        if (e.ctrlKey) {
-          e.preventDefault();
-        }
-      }, { passive: false });
-      document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
-          e.preventDefault();
-        }
-      });
+      }
     }
 
     function bindEvents() {
-      lockWebZoom();
+      document.querySelectorAll('.pin-key').forEach(btn => {
+        btn.onclick = () => handlePinKey(btn.dataset.key);
+      });
 
-      const autoFsHandler = () => {
-        requestAutoFullscreen();
-      };
-      document.addEventListener('pointerdown', autoFsHandler, { once: true });
-
-      document.getElementById('btn-fullscreen-toggle').onclick = toggleFullscreenManual;
-      document.getElementById('btn-quick-edit-store').onclick = openQuickStoreNameModal;
       document.getElementById('btn-schedule-admin-unlock').onclick = async () => {
         const inp = document.getElementById('schedule-unlock-admin-input');
-        const val = inp.value.trim();
+        const val = (inp ? inp.value : '').trim();
         const savedAdminHash = getStorage(DB_KEYS.ADMIN_PIN_HASH, '');
+        const savedAdminSalt = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
+
         if (!savedAdminHash) {
-          state.adminScheduleOverride = true;
-          document.getElementById('schedule-lock-screen').classList.add('hidden');
-          showToast('Akses dibuka (Silakan buat PIN Admin 6 digit di Pengaturan)');
+          showToast('PIN Admin 6 digit belum diatur di Pengaturan', 'error');
           return;
         }
         if (!/^\d{6}$/.test(val)) {
-          showToast('Masukkan 6 digit PIN Admin', 'error');
+          showToast('Masukkan 6 digit angka PIN Admin', 'error');
           return;
         }
-        const salt = getStorage(DB_KEYS.ADMIN_PIN_SALT, '');
-        const enteredHash = await hashPinSecure(val, salt);
-        if (enteredHash === savedAdminHash) {
-          inp.value = '';
+        const computed = await hashPinSecure(val, savedAdminSalt || '');
+        if (computed === savedAdminHash) {
           state.adminScheduleOverride = true;
+          if (inp) inp.value = '';
           document.getElementById('schedule-lock-screen').classList.add('hidden');
-          showToast('Kunci jam operasional dibuka oleh Admin');
+          showToast('Akses Admin di luar jam operasional dibuka');
         } else {
-          inp.value = '';
-          inp.focus();
-          showToast('PIN Admin 6 digit salah!', 'error');
+          showToast('PIN Admin salah', 'error');
         }
       };
-
-      document.getElementById('schedule-unlock-admin-input').onkeydown = (e) => {
-        if (e.key === 'Enter') {
-          document.getElementById('btn-schedule-admin-unlock').click();
-        }
-      };
-
-      document.querySelectorAll('#pin-screen .pin-key').forEach(btn => {
-        btn.onclick = () => {
-          requestAutoFullscreen();
-          handlePinKey(btn.dataset.key);
-        };
-      });
 
       document.getElementById('btn-open-drawer').onclick = openDrawer;
       document.getElementById('btn-close-drawer').onclick = closeDrawer;
       document.getElementById('drawer-backdrop').onclick = closeDrawer;
 
-      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
-        btn.onclick = () => {
-          applyThemeMode(btn.dataset.themeChoice);
-          showToast(btn.dataset.themeChoice === 'dark' ? 'Tema Gelap diaktifkan' : 'Tema Terang diaktifkan', 'info');
+      document.getElementById('btn-submit-activation').onclick = async () => {
+        const biz = document.getElementById('act-business-name').value.trim();
+        const rawCode = document.getElementById('act-code-input').value.trim().toUpperCase();
+        const errBox = document.getElementById('activation-error-msg');
+        const errText = document.getElementById('activation-error-text');
+        const btn = document.getElementById('btn-submit-activation');
+        errBox.classList.add('hidden');
+
+        if (!biz) {
+          errText.textContent = 'Nama Bisnis wajib diisi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!rawCode) {
+          errText.textContent = 'Kode Aktivasi wajib diisi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!navigator.onLine) {
+          errText.textContent = 'Koneksi internet diperlukan saat memasukkan Kode Aktivasi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.querySelector('span').textContent = 'Memverifikasi kode...';
+
+        try {
+          if (typeof window.__kadealVerifyLicense !== 'function') {
+            throw new Error('Modul lisensi belum siap.');
+          }
+          const result = await window.__kadealVerifyLicense(biz, rawCode);
+          if (!result.ok) {
+            errText.textContent = result.message || 'Kode tidak valid atau sudah dinonaktifkan.';
+            errBox.classList.remove('hidden');
+          } else {
+            document.getElementById('activation-screen').classList.add('hidden');
+            showToast(`Aktivasi berhasil (${result.label}).`);
+            syncStoreBranding();
+            bootAfterLicenseCheck();
+          }
+        } catch (err) {
+          errText.textContent = 'Gagal memverifikasi kode. Pastikan perangkat terhubung internet saat aktivasi.';
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.querySelector('span').textContent = 'Aktifkan Perangkat';
+        }
+      };
+
+      document.getElementById('btn-demo-activation-hint').onclick = () => {
+        const codeInp = document.getElementById('act-code-input');
+        codeInp.focus();
+        showToast('Masukkan kode demo 30 menit (KJ-DEMO-...) dari Panel Admin', 'info');
+      };
+
+      document.getElementById('btn-quick-edit-store').onclick = () => {
+        const cfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+        openModal(`
+          <div>
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Ubah Nama Toko / Kafe</h3>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">Nama ini akan tampil di header kasir, menu samping, dan struk 58mm.</p>
+            <div class="form-group">
+              <label class="form-label">Nama Toko</label>
+              <input type="text" id="quick-store-name-input" class="form-control" value="${escapeHtml(cfg.storeName || 'KADEAL JU')}" placeholder="Contoh: Kopi Kadeal JU">
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+              <button type="button" class="btn-secondary" id="btn-cancel-quick-store">Batal</button>
+              <button type="button" class="btn-primary" id="btn-save-quick-store">Simpan</button>
+            </div>
+          </div>
+        `);
+        const inp = document.getElementById('quick-store-name-input');
+        if (inp) { inp.focus(); inp.select(); }
+        document.getElementById('btn-cancel-quick-store').onclick = closeModal;
+        const saveFn = () => {
+          const val = (inp ? inp.value : '').trim();
+          if (!val) {
+            showToast('Nama toko tidak boleh kosong', 'error');
+            return;
+          }
+          const updated = { ...cfg, storeName: val };
+          setStorage(DB_KEYS.RECEIPT_CFG, updated);
+          syncStoreBranding();
+          writeBackupToLinkedFolder(true);
+          closeModal();
+          showToast('Nama toko berhasil diperbarui');
         };
-      });
+        document.getElementById('btn-save-quick-store').onclick = saveFn;
+        if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveFn(); });
+      };
+
+      document.getElementById('btn-fullscreen-toggle').onclick = toggleFullscreenManual;
+      document.getElementById('printer-status-badge').onclick = () => {
+        state.activeView = 'printer';
+        renderApp();
+      };
 
       document.querySelectorAll('#drawer-nav-list .nav-item[data-view]').forEach(btn => {
         btn.onclick = () => {
           state.activeView = btn.dataset.view;
-          if (state.activeView !== 'cashier-lock') {
-            state.cashierLockUnlocked = false;
-          }
-          if (state.activeView === 'pos' && !['Makanan', 'Minuman', 'Snack'].includes(state.posStep)) {
+          if (state.activeView === 'pos' && !['Makanan', 'Minuman', 'Snack', 'OrderType', 'Payment', 'Receipt'].includes(state.posStep)) {
             state.posStep = 'Makanan';
           }
           closeDrawer();
@@ -6048,55 +6152,56 @@
         };
       });
 
-      document.getElementById('btn-logout').onclick = logoutKasir;
+      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+        btn.onclick = () => {
+          const choice = btn.dataset.themeChoice;
+          applyThemeMode(choice);
+          showToast(choice === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif', 'info');
+        };
+      });
 
-      document.getElementById('printer-status-badge').onclick = () => {
-        state.activeView = 'printer';
-        renderApp();
+      document.getElementById('btn-logout').onclick = () => {
+        closeDrawer();
+        setStorage(DB_KEYS.LOGGED_IN, false);
+        state.pinInput = '';
+        state.pinMode = 'login';
+        updatePinScreenPrompts();
+        updatePinDots(false);
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('pin-screen').classList.remove('hidden');
+        showToast('Kasir dikunci');
       };
 
       document.getElementById('global-search-input').oninput = (e) => {
         state.searchQuery = e.target.value;
-        renderMenuGridOnly();
-      };
-
-      document.getElementById('bar-back-btn').onclick = () => {
-        if (state.posStep === 'Snack') {
-          state.posStep = 'Minuman';
-          const vp = document.getElementById('main-viewport');
-          vp.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === 'Minuman'));
+        if (state.activeView === 'pos' && ['Makanan', 'Minuman', 'Snack'].includes(state.posStep)) {
           renderMenuGridOnly();
-          updateStepperBadgesOnly();
-          updateBottomCheckoutBar();
-        } else if (state.posStep === 'Minuman') {
-          state.posStep = 'Makanan';
-          const vp = document.getElementById('main-viewport');
-          vp.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === 'Makanan'));
-          renderMenuGridOnly();
-          updateStepperBadgesOnly();
-          updateBottomCheckoutBar();
         }
       };
+
+      const backBtn = document.getElementById('bar-back-btn');
+      if (backBtn) {
+        backBtn.onclick = () => {
+          if (state.posStep === 'Minuman') {
+            state.posStep = 'Makanan';
+          } else if (state.posStep === 'Snack') {
+            state.posStep = 'Minuman';
+          }
+          renderApp();
+        };
+      }
 
       document.getElementById('bar-next-btn').onclick = () => {
         if (state.posStep === 'Makanan') {
           state.posStep = 'Minuman';
-          const vp = document.getElementById('main-viewport');
-          vp.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === 'Minuman'));
-          renderMenuGridOnly();
-          updateStepperBadgesOnly();
-          updateBottomCheckoutBar();
+          renderApp();
         } else if (state.posStep === 'Minuman') {
           state.posStep = 'Snack';
-          const vp = document.getElementById('main-viewport');
-          vp.querySelectorAll('.step-tab').forEach(t => t.classList.toggle('active', t.dataset.step === 'Snack'));
-          renderMenuGridOnly();
-          updateStepperBadgesOnly();
-          updateBottomCheckoutBar();
+          renderApp();
         } else if (state.posStep === 'Snack') {
           const { totalItems } = getCartTotals();
           if (totalItems === 0) {
-            showToast('Pilih minimal 1 item menu terlebih dahulu', 'error');
+            showToast('Pilih minimal 1 menu terlebih dahulu', 'error');
             return;
           }
           state.posStep = 'OrderType';
@@ -6107,279 +6212,6 @@
       document.getElementById('custom-modal').onclick = (e) => {
         if (e.target.id === 'custom-modal') closeModal();
       };
-
-      setInterval(enforceScheduleLockIfNeeded, 20000);
-    }
-
-    function formatRupiah(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getMenuPlaceholderSvg(label) {
-      const safeText = encodeURIComponent(String(label || 'Menu').slice(0, 16));
-      return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 320 240'%3E%3Crect width='320' height='240' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23475569' font-family='sans-serif' font-size='18' font-weight='bold'%3E${safeText}%3C/text%3E%3C/svg%3E`;
-    }
-
-    function formatDateTimePro(input) {
-      const d = input instanceof Date ? input : new Date(input || Date.now());
-      const valid = Number.isNaN(d.getTime()) ? new Date() : d;
-      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const dayName = days[valid.getDay()];
-      const dd = String(valid.getDate()).padStart(2, '0');
-      const mm = String(valid.getMonth() + 1).padStart(2, '0');
-      const yyyy = valid.getFullYear();
-      const hh = String(valid.getHours()).padStart(2, '0');
-      const min = String(valid.getMinutes()).padStart(2, '0');
-      const dateStr = `${dd}/${mm}/${yyyy}`;
-      const timeStr = `${hh}:${min}`;
-      return {
-        dayName,
-        dateStr,
-        timeStr,
-        fullStr: `${dayName}, ${dateStr} • ${timeStr}`
-      };
-    }
-
-    function toLocalDatetimeInputVal(isoStr) {
-      const d = isoStr ? new Date(isoStr) : new Date();
-      const valid = Number.isNaN(d.getTime()) ? new Date() : d;
-      const yyyy = valid.getFullYear();
-      const mm = String(valid.getMonth() + 1).padStart(2, '0');
-      const dd = String(valid.getDate()).padStart(2, '0');
-      const hh = String(valid.getHours()).padStart(2, '0');
-      const min = String(valid.getMinutes()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
-    }
-
-    function updateRealtimeClockDisplay() {
-      const clockTextEl = document.getElementById('live-clock-text');
-      if (!clockTextEl) return;
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      clockTextEl.textContent = `${hh}:${mm}:${ss}`;
-    }
-
-    function startRealtimeClock() {
-      updateRealtimeClockDisplay();
-      setInterval(updateRealtimeClockDisplay, 1000);
-    }
-
-    let screenWakeLock = null;
-
-    async function requestKeepScreenAwake() {
-      if (document.visibilityState !== 'visible') return;
-      if (!('wakeLock' in navigator) || !navigator.wakeLock) return;
-      try {
-        if (screenWakeLock && !screenWakeLock.released) return;
-        screenWakeLock = await navigator.wakeLock.request('screen');
-        screenWakeLock.addEventListener('release', () => {
-          screenWakeLock = null;
-        });
-      } catch (e) {}
-    }
-
-    async function releaseKeepScreenAwake() {
-      try {
-        if (screenWakeLock && !screenWakeLock.released) {
-          await screenWakeLock.release();
-        }
-      } catch (e) {}
-      screenWakeLock = null;
-    }
-
-    function initKeepScreenAwake() {
-      requestKeepScreenAwake();
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          requestKeepScreenAwake();
-        } else {
-          releaseKeepScreenAwake();
-        }
-      });
-      window.addEventListener('focus', requestKeepScreenAwake);
-      window.addEventListener('pagehide', releaseKeepScreenAwake);
-      document.addEventListener('pointerdown', requestKeepScreenAwake, { passive: true });
-    }
-
-    function showToast(message, type = 'success', customTitle = '') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const metaMap = {
-        success: { title: customTitle || 'Berhasil', icon: ICONS.checkCircle },
-        warning: { title: customTitle || 'Peringatan', icon: ICONS.warningTriangle },
-        error: { title: customTitle || 'Kesalahan', icon: ICONS.alertCircle },
-        info: { title: customTitle || 'Informasi', icon: ICONS.infoCircle }
-      };
-      const meta = metaMap[type] || metaMap.success;
-      const el = document.createElement('div');
-      el.className = `toast-item ${type}`;
-      el.innerHTML = `
-        <div class="toast-icon-badge">${meta.icon}</div>
-        <div style="flex:1;min-width:0;line-height:1.35;">
-          <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;opacity:0.9;">${escapeHtml(meta.title)}</div>
-          <div style="font-size:0.84rem;font-weight:600;margin-top:1px;">${escapeHtml(message)}</div>
-        </div>
-      `;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.remove();
-      }, 3100);
-    }
-
-    function openModal(innerHtml) {
-      const modal = document.getElementById('custom-modal');
-      const content = document.getElementById('custom-modal-content');
-      if (!modal || !content) return;
-      content.innerHTML = innerHtml;
-      modal.classList.remove('hidden');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('custom-modal');
-      const content = document.getElementById('custom-modal-content');
-      if (modal) modal.classList.add('hidden');
-      if (content) content.innerHTML = '';
-    }
-
-    function showConfirmModal(title, message, onConfirm, confirmLabel = 'Ya', isDanger = false) {
-      const badgeBg = isDanger ? 'var(--danger-soft)' : 'var(--warning-soft)';
-      const badgeCol = isDanger ? 'var(--danger)' : 'var(--warning)';
-      const badgeIcon = isDanger ? ICONS.alertCircle : ICONS.warningTriangle;
-      openModal(`
-        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;">
-          <div style="width:42px;height:42px;border-radius:12px;background:${badgeBg};color:${badgeCol};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-            ${badgeIcon}
-          </div>
-          <div style="flex:1;min-width:0;">
-            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:4px;color:var(--text-primary);">${escapeHtml(title)}</h3>
-            <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.45;">${escapeHtml(message)}</p>
-          </div>
-        </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;">
-          <button type="button" class="btn-secondary" id="cm-cancel">Batal</button>
-          <button type="button" class="${isDanger ? 'btn-danger' : 'btn-primary'}" id="cm-confirm">${escapeHtml(confirmLabel)}</button>
-        </div>
-      `);
-      document.getElementById('cm-cancel').onclick = closeModal;
-      document.getElementById('cm-confirm').onclick = () => {
-        closeModal();
-        if (typeof onConfirm === 'function') onConfirm();
-      };
-    }
-
-    function updatePinScreenPrompts() {
-      const titleEl = document.getElementById('pin-screen-title');
-      const subEl = document.getElementById('pin-screen-subtitle');
-      if (!titleEl || !subEl) return;
-      if (state.pinMode === 'setup1') {
-        titleEl.textContent = 'Buat PIN Kasir Baru';
-        subEl.textContent = 'Tentukan 4 Digit PIN keamanan perangkat ini';
-      } else if (state.pinMode === 'setup2') {
-        titleEl.textContent = 'Konfirmasi PIN Kasir';
-        subEl.textContent = 'Masukkan ulang 4 Digit PIN baru Anda';
-      } else {
-        titleEl.textContent = 'KADEAL JU POS';
-        subEl.textContent = 'Masukkan 4 Digit PIN Kasir';
-      }
-    }
-
-    function updatePinDots() {
-      const dots = document.querySelectorAll('#pin-dots .pin-dot');
-      dots.forEach((dot, idx) => {
-        dot.classList.toggle('filled', idx < state.pinInput.length);
-        dot.classList.remove('error');
-      });
-    }
-
-    function triggerPinError(msg) {
-      const dots = document.querySelectorAll('#pin-dots .pin-dot');
-      dots.forEach(dot => {
-        dot.classList.remove('filled');
-        dot.classList.add('error');
-      });
-      state.pinInput = '';
-      showToast(msg || 'PIN Kasir 4 digit salah!', 'error');
-      setTimeout(() => {
-        dots.forEach(dot => dot.classList.remove('error'));
-      }, 450);
-    }
-
-    async function handlePinKey(key) {
-      if (key === 'clear') {
-        state.pinInput = '';
-        updatePinDots();
-        return;
-      }
-      if (key === 'back') {
-        state.pinInput = state.pinInput.slice(0, -1);
-        updatePinDots();
-        return;
-      }
-      if (!/^\d$/.test(key) || state.pinInput.length >= 4) return;
-
-      state.pinInput += key;
-      updatePinDots();
-
-      if (state.pinInput.length === 4) {
-        const entered = state.pinInput;
-        state.pinInput = '';
-
-        if (state.pinMode === 'setup1') {
-          state.setupTempPin = entered;
-          state.pinMode = 'setup2';
-          updatePinScreenPrompts();
-          updatePinDots();
-          return;
-        }
-
-        if (state.pinMode === 'setup2') {
-          if (entered !== state.setupTempPin) {
-            state.setupTempPin = '';
-            state.pinMode = 'setup1';
-            updatePinScreenPrompts();
-            setTimeout(() => triggerPinError('Konfirmasi PIN tidak cocok, ulangi dari awal'), 140);
-            return;
-          }
-          const salt = generateRandomSalt();
-          const hash = await hashPinSecure(entered, salt);
-          setStorage(DB_KEYS.PIN_SALT, salt);
-          setStorage(DB_KEYS.PIN_HASH, hash);
-          state.setupTempPin = '';
-          state.pinMode = 'login';
-          setStorage(DB_KEYS.LOGGED_IN, true);
-          document.getElementById('pin-screen').classList.add('hidden');
-          document.getElementById('app-shell').classList.remove('hidden');
-          updatePinDots();
-          showToast('PIN Kasir berhasil dibuat & diamankan');
-          renderApp();
-          return;
-        }
-
-        const salt = getStorage(DB_KEYS.PIN_SALT, '');
-        const enteredHash = await hashPinSecure(entered, salt);
-        const savedHash = getStorage(DB_KEYS.PIN_HASH, '');
-        if (enteredHash === savedHash) {
-          setStorage(DB_KEYS.LOGGED_IN, true);
-          document.getElementById('pin-screen').classList.add('hidden');
-          document.getElementById('app-shell').classList.remove('hidden');
-          updatePinDots();
-          showToast('Selamat datang di KADEAL JU');
-          renderApp();
-        } else {
-          setTimeout(() => triggerPinError('PIN Kasir 4 digit salah!'), 140);
-        }
-      }
     }
 
     function registerServiceWorker() {
@@ -6388,16 +6220,37 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      initStorage();
-      preloadAllMenuImages();
-      syncStoreBranding();
-      bindEvents();
-      startRealtimeClock();
-      initKeepScreenAwake();
-      registerServiceWorker();
-      enforceScheduleLockIfNeeded();
+    function isLocalLicenseValid() {
+      const lic = getStorage(DB_KEYS.LICENSE_DATA, null);
+      if (!lic || !lic.active || !lic.codeHash) return false;
+      if (lic.expiresAt) {
+        const expTime = new Date(lic.expiresAt).getTime();
+        if (Number.isNaN(expTime) || Date.now() > expTime) {
+          return false;
+        }
+      }
+      return true;
+    }
 
+    function showActivationGate(msg) {
+      const gate = document.getElementById('activation-screen');
+      const pinScreen = document.getElementById('pin-screen');
+      const shell = document.getElementById('app-shell');
+      if (pinScreen) pinScreen.classList.add('hidden');
+      if (shell) shell.classList.add('hidden');
+      if (gate) gate.classList.remove('hidden');
+      if (msg) {
+        const errBox = document.getElementById('activation-error-msg');
+        const errText = document.getElementById('activation-error-text');
+        if (errBox && errText) {
+          errText.textContent = msg;
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    function bootAfterLicenseCheck() {
+      enforceScheduleLockIfNeeded();
       const hasPinConfigured = Boolean(getStorage(DB_KEYS.PIN_HASH, ''));
       const authenticated = isSessionAuthenticated();
 
@@ -6417,7 +6270,143 @@
         document.getElementById('pin-screen').classList.remove('hidden');
         document.getElementById('app-shell').classList.add('hidden');
       }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initStorage();
+      preloadAllMenuImages();
+      syncStoreBranding();
+      bindEvents();
+      startRealtimeClock();
+      initKeepScreenAwake();
+      registerServiceWorker();
+
+      if (!isLocalLicenseValid()) {
+        showActivationGate();
+      } else {
+        bootAfterLicenseCheck();
+        if (typeof window.__kadealBackgroundRevalidate === 'function') {
+          window.__kadealBackgroundRevalidate();
+        }
+      }
     });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = 'kadeal-ju-pos';
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDWTPm5_qhCHIRdbaBze5t4_HqektR2CM",
+      authDomain: "admin-kadeal-ju-pos.firebaseapp.com",
+      projectId: "admin-kadeal-ju-pos",
+      storageBucket: "admin-kadeal-ju-pos.firebasestorage.app",
+      messagingSenderId: "253165131943",
+      appId: "1:253165131943:web:ee4a94bc6b2e6e0010a382",
+      measurementId: "G-JFX30CCWWK"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const fbAuth = getAuth(fbApp);
+    const fbDb = getFirestore(fbApp);
+
+    async function ensureAuth() {
+      if (fbAuth.currentUser) return fbAuth.currentUser;
+      const cred = await signInAnonymously(fbAuth);
+      return cred.user;
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(String(text || '').trim().toUpperCase());
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    window.__kadealVerifyLicense = async (businessName, rawCode) => {
+      const normalizedCode = String(rawCode || '').trim().toUpperCase();
+      const codeHash = await sha256Hex(normalizedCode);
+      const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'licenses', codeHash);
+
+      let snap;
+      try {
+        await ensureAuth();
+        snap = await getDoc(ref);
+      } catch (authErr) {
+        // Fallback jika Anonymous Auth belum diaktifkan di Firebase Console,
+        // selama Firestore Rules mengizinkan `allow get: if true`.
+        snap = await getDoc(ref);
+      }
+
+      if (!snap || !snap.exists()) {
+        return { ok: false, message: 'Kode aktivasi tidak ditemukan.' };
+      }
+
+      const data = snap.data();
+      if (!data.active) {
+        return { ok: false, message: 'Kode aktivasi sudah dinonaktifkan oleh Admin.' };
+      }
+      if (data.expiresAt && Date.now() > new Date(data.expiresAt).getTime()) {
+        return { ok: false, message: 'Masa aktif kode aktivasi sudah berakhir.' };
+      }
+
+      let clientIp = 'Tidak terdeteksi';
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        const ipResp = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
+        clearTimeout(timer);
+        if (ipResp.ok) {
+          const ipJson = await ipResp.json();
+          if (ipJson && ipJson.ip) clientIp = ipJson.ip;
+        }
+      } catch (e) {}
+
+      // Update metadata perangkat bersifat non-blocking agar aktivasi tidak gagal
+      // jika updateDoc ditolak oleh Firestore Rules.
+      try {
+        await updateDoc(ref, {
+          lastIp: clientIp,
+          usedByDevice: (navigator.userAgent || '').slice(0, 120),
+          lastActivatedAt: new Date().toISOString()
+        });
+      } catch (e) {}
+
+      const savedLicense = {
+        codeHash,
+        businessName: businessName || data.businessName || 'KADEAL JU',
+        type: data.type || 'permanent',
+        expiresAt: data.expiresAt || null,
+        active: true,
+        activatedAt: new Date().toISOString()
+      };
+      setStorage(DB_KEYS.LICENSE_DATA, savedLicense);
+
+      const receiptCfg = getStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+      receiptCfg.storeName = savedLicense.businessName;
+      setStorage(DB_KEYS.RECEIPT_CFG, receiptCfg);
+
+      const label = data.type === 'permanent'
+        ? 'Permanen'
+        : (data.type === 'demo' ? 'Demo 30 Menit' : `Langganan ${data.durationDays} Hari`);
+      return { ok: true, label };
+    };
+
+    window.__kadealBackgroundRevalidate = async () => {
+      if (!navigator.onLine) return;
+      const lic = getStorage(DB_KEYS.LICENSE_DATA, null);
+      if (!lic || !lic.codeHash) return;
+      try {
+        try { await ensureAuth(); } catch (e) {}
+        const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'licenses', lic.codeHash);
+        const snap = await getDoc(ref);
+        if (!snap.exists() || !snap.data().active || (snap.data().expiresAt && Date.now() > new Date(snap.data().expiresAt).getTime())) {
+          setStorage(DB_KEYS.LICENSE_DATA, null);
+          showActivationGate('Lisensi Anda telah dinonaktifkan atau masa aktif berakhir.');
+        }
+      } catch (e) {}
+    };
   </script>
 </body>
 </html>
