@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kadeal-ju-pos-v18';
+const CACHE_NAME = 'kadeal-ju-pos-v22';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
           return networkResp;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('./index.html').then((resp) => resp || caches.match('./')))
     );
     return;
   }
