@@ -6196,6 +6196,36 @@
       document.getElementById('btn-close-drawer').onclick = closeDrawer;
       document.getElementById('drawer-backdrop').onclick = closeDrawer;
 
+      const actCodeInput = document.getElementById('act-code-input');
+      if (actCodeInput) {
+        actCodeInput.addEventListener('input', (e) => {
+          const inp = e.target;
+          const cleaned = String(inp.value || '')
+            .toUpperCase()
+            .replace(/[^A-Z0-9-]/g, '')
+            .replace(/-+/g, '-');
+
+          // Pertahankan format segmen KJ-PRO-XXXX-XXXX / KJ-DEMO-XXXX-XXXX / KJ-SUB30-XXXX-XXXX
+          const parts = cleaned.split('-').filter(Boolean);
+          let formatted = '';
+          if (parts.length > 0) {
+            formatted = parts[0];
+            if (parts.length === 1 && formatted.length > 2) {
+              // Jika mengetik tanpa tanda hubung, sisipkan "-" otomatis tiap 4 karakter setelah prefix
+              const rest = formatted.slice(2);
+              const chunks = rest.match(/.{1,4}/g) || [];
+              formatted = formatted.slice(0, 2) + (chunks.length ? '-' + chunks.join('-') : '');
+            } else if (parts.length > 1) {
+              formatted = parts.join('-');
+            }
+          }
+          if (cleaned.endsWith('-') && !formatted.endsWith('-')) {
+            formatted += '-';
+          }
+          inp.value = formatted;
+        });
+      }
+
       document.getElementById('btn-submit-activation').onclick = async () => {
         const biz = document.getElementById('act-business-name').value.trim();
         const rawCode = document.getElementById('act-code-input').value.trim().toUpperCase();
@@ -6482,6 +6512,12 @@
       const codeHash = await sha256Hex(normalizedCode);
       const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'licenses', codeHash);
 
+      let deviceId = localStorage.getItem('kadealju_device_id');
+      if (!deviceId) {
+        deviceId = 'dev_' + (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10)));
+        localStorage.setItem('kadealju_device_id', deviceId);
+      }
+
       let snap;
       try {
         await ensureAuth();
@@ -6504,6 +6540,10 @@
         return { ok: false, message: 'Masa aktif kode aktivasi sudah berakhir.' };
       }
 
+      if (data.boundDeviceId && data.boundDeviceId !== deviceId) {
+        return { ok: false, message: 'Kode aktivasi ini sudah digunakan di perangkat lain. 1 voucher hanya berlaku untuk 1 perangkat.' };
+      }
+
       let clientIp = 'Tidak terdeteksi';
       try {
         const controller = new AbortController();
@@ -6519,15 +6559,20 @@
       // Update metadata perangkat bersifat non-blocking agar aktivasi tidak gagal
       // jika updateDoc ditolak oleh Firestore Rules.
       try {
-        await updateDoc(ref, {
+        const updatePayload = {
           lastIp: clientIp,
           usedByDevice: (navigator.userAgent || '').slice(0, 120),
           lastActivatedAt: new Date().toISOString()
-        });
+        };
+        if (!data.boundDeviceId) {
+          updatePayload.boundDeviceId = deviceId;
+        }
+        await updateDoc(ref, updatePayload);
       } catch (e) {}
 
       const savedLicense = {
         codeHash,
+        deviceId,
         businessName: businessName || data.businessName || 'KADEAL JU',
         type: data.type || 'permanent',
         expiresAt: data.expiresAt || null,
