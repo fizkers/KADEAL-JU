@@ -1831,6 +1831,15 @@
       align-items: flex-start;
       gap: 11px;
       animation: slideDown 0.25s ease;
+      pointer-events: auto;
+      touch-action: pan-x;
+      user-select: none;
+      cursor: grab;
+      will-change: transform, opacity;
+    }
+
+    .toast-item:active {
+      cursor: grabbing;
     }
 
     .toast-icon-badge {
@@ -2255,7 +2264,8 @@
       DEVICE_BACKUP_META: 'kadealju_device_backup_meta',
       THEME_MODE: 'kadealju_theme_mode',
       SMART_CALC_ITEMS: 'kadealju_smart_calc_items',
-      LICENSE_DATA: 'kadealju_license_data'
+      LICENSE_DATA: 'kadealju_license_data',
+      ACTIVITY_LOGS: 'kadealju_activity_logs'
     };
 
     const ICONS = {
@@ -2425,8 +2435,8 @@
       if (localStorage.getItem(DB_KEYS.MENUS) === null) {
         setStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
       }
-      if (localStorage.getItem(DB_KEYS.RECEIPT_CFG) === null) {
-        setStorage(DB_KEYS.RECEIPT_CFG, DEFAULT_RECEIPT_CFG);
+      if (localStorage.getItem(DB_KEYS.ACTIVITY_LOGS) === null) {
+        setStorage(DB_KEYS.ACTIVITY_LOGS, []);
       }
       if (localStorage.getItem(DB_KEYS.PRINTER_CFG) === null) {
         setStorage(DB_KEYS.PRINTER_CFG, DEFAULT_PRINTER_CFG);
@@ -2689,12 +2699,100 @@
     }
 
     function getNextQueuePreview() {
-      const q = Number(getStorage(DB_KEYS.QUEUE_COUNTER, 1));
-      return formatQueueCode(q);
+      const nextQ = Number(getStorage(DB_KEYS.QUEUE_COUNTER, 1));
+      return formatQueueCode(nextQ);
     }
 
-    function getCartItem(menuId) {
+    function formatRupiah(amount) {
+      const num = Number(amount || 0);
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function formatDateTimePro(dateInput) {
+      const d = dateInput ? new Date(dateInput) : new Date();
+      const valid = Number.isNaN(d.getTime()) ? new Date() : d;
+      const dayName = valid.toLocaleDateString('id-ID', { weekday: 'long' });
+      const dateStr = valid.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const timeStr = valid.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':');
+      return {
+        dayName,
+        dateStr,
+        timeStr,
+        fullStr: `${dayName}, ${dateStr} ${timeStr}`
+      };
+    }
+
+    let __clockInterval = null;
+    function startRealtimeClock() {
+      const el = document.getElementById('live-clock-text');
+      const update = () => {
+        if (!el) return;
+        const now = new Date();
+        el.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':');
+        enforceScheduleLockIfNeeded();
+      };
+      update();
+      if (__clockInterval) clearInterval(__clockInterval);
+      __clockInterval = setInterval(update, 1000);
+    }
+
+    let __wakeLock = null;
+    async function initKeepScreenAwake() {
+      if (!('wakeLock' in navigator)) return;
+      const reqLock = async () => {
+        try {
+          if (document.visibilityState === 'visible') {
+            __wakeLock = await navigator.wakeLock.request('screen');
+          }
+        } catch (e) {}
+      };
+      await reqLock();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reqLock();
+      });
+    }
+
+    function exportTransactionsCsv() {
+      const allTx = getStorage(DB_KEYS.TRANSACTIONS, []);
+      if (!allTx.length) {
+        showToast('Belum ada transaksi untuk diekspor', 'warning');
+        return;
+      }
+      const header = ['No Struk', 'Tanggal', 'Jam', 'Tipe Layanan', 'Detail', 'Metode Pembayaran', 'Total', 'Bayar', 'Kembali'];
+      const rows = allTx.map(tx => {
+        const dt = tx.dayName ? tx : formatDateTimePro(tx.timestamp);
+        return [
+          tx.receiptNo || '',
+          `${dt.dayName}, ${dt.dateStr}`,
+          dt.timeStr || '',
+          tx.orderType || '',
+          tx.orderDetail || '',
+          tx.paymentMethod || 'Cash',
+          Number(tx.total || 0),
+          Number(tx.paidAmount || tx.total || 0),
+          Number(tx.changeAmount || 0)
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan-Omzet-KADEALJU-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Laporan CSV berhasil diunduh');
+    }
+
+    function getCartItem(menuId, temp = '') {
+      if (temp) {
+        return state.cart.find(c => c.id === menuId && (c.temp || '') === temp);
+      }
       return state.cart.find(c => c.id === menuId);
+    }
+
+    function getCartMenuTotalQty(menuId) {
+      return state.cart.filter(c => c.id === menuId).reduce((sum, item) => sum + Number(item.qty || 0), 0);
     }
 
     function updateStepperBadgesOnly() {
@@ -2713,10 +2811,13 @@
     function syncSingleMenuCardInDom(menuId) {
       const card = document.querySelector(`.menu-card[data-menu-id="${menuId}"]`);
       if (!card) return;
-      const item = getCartItem(menuId);
-      const qty = item ? item.qty : 0;
+      const isDrink = card.dataset.category === 'Minuman';
+      const activeTemp = isDrink ? (state.drinkTempChoice[menuId] || 'Dingin') : '';
+      const activeItem = isDrink ? getCartItem(menuId, activeTemp) : getCartItem(menuId);
+      const qty = activeItem ? activeItem.qty : 0;
+      const totalQty = getCartMenuTotalQty(menuId);
       const isSoldOut = card.classList.contains('sold-out');
-      card.classList.toggle('selected', !isSoldOut && qty > 0);
+      card.classList.toggle('selected', !isSoldOut && totalQty > 0);
       const qtyValEl = card.querySelector('.qty-val');
       if (qtyValEl) qtyValEl.textContent = qty;
       const minusBtn = card.querySelector('.qty-btn.minus');
@@ -2724,20 +2825,20 @@
       const imgWrap = card.querySelector('.menu-img-wrap');
       if (imgWrap) {
         let pill = imgWrap.querySelector('.menu-qty-pill');
-        if (qty > 0) {
+        if (totalQty > 0) {
           if (!pill) {
             pill = document.createElement('div');
             pill.className = 'menu-qty-pill';
             imgWrap.appendChild(pill);
           }
-          pill.textContent = `${qty}x`;
+          pill.textContent = `${totalQty}x`;
         } else if (pill) {
           pill.remove();
         }
       }
     }
 
-    function updateCartQty(menuId, delta) {
+    function updateCartQty(menuId, delta, explicitTemp = '') {
       const menus = getStorage(DB_KEYS.MENUS, DEFAULT_MENUS);
       const menu = menus.find(m => m.id === menuId);
       if (!menu) return;
@@ -2746,14 +2847,17 @@
         return;
       }
 
-      const idx = state.cart.findIndex(c => c.id === menuId);
+      const isDrink = menu.category === 'Minuman';
+      const tempChoice = isDrink ? (explicitTemp || state.drinkTempChoice[menu.id] || 'Dingin') : '';
+      const idx = state.cart.findIndex(c => c.id === menuId && (isDrink ? (c.temp || '') === tempChoice : true));
+
       if (idx === -1 && delta > 0) {
-        const tempChoice = menu.category === 'Minuman' ? (state.drinkTempChoice[menu.id] || 'Dingin') : '';
         state.cart.push({
           id: menu.id,
           name: menu.name,
           price: Number(menu.price),
           category: menu.category,
+          temp: tempChoice,
           qty: 1,
           note: tempChoice ? (tempChoice === 'Panas' ? 'Panas (Hot)' : 'Dingin (Ice)') : ''
         });
@@ -2963,8 +3067,11 @@
       }
 
       grid.innerHTML = filtered.map(menu => {
-        const cartItem = getCartItem(menu.id);
+        const isDrink = menu.category === 'Minuman';
+        const selectedTemp = isDrink ? (state.drinkTempChoice[menu.id] || 'Dingin') : '';
+        const cartItem = isDrink ? getCartItem(menu.id, selectedTemp) : getCartItem(menu.id);
         const qty = cartItem ? cartItem.qty : 0;
+        const totalQty = getCartMenuTotalQty(menu.id);
         const isSoldOut = Boolean(menu.soldOut);
         const fallbackImg = getMenuPlaceholderSvg(menu.name);
         const origPrice = Number(menu.originalPrice || 0);
@@ -2972,15 +3079,13 @@
         const hasDiscount = !isSoldOut && origPrice > currPrice;
         const discountPct = hasDiscount ? Math.round(((origPrice - currPrice) / origPrice) * 100) : 0;
         const imgSrc = menu.image && menu.image.trim() !== '' ? menu.image.trim() : fallbackImg;
-        const isDrink = menu.category === 'Minuman';
-        const selectedTemp = isDrink ? (state.drinkTempChoice[menu.id] || 'Dingin') : '';
 
         return `
-          <div class="menu-card ${isSoldOut ? 'sold-out' : (qty > 0 ? 'selected' : '')}" data-menu-id="${escapeHtml(menu.id)}">
+          <div class="menu-card ${isSoldOut ? 'sold-out' : (totalQty > 0 ? 'selected' : '')}" data-menu-id="${escapeHtml(menu.id)}" data-category="${escapeHtml(menu.category)}">
             <div class="menu-img-wrap">
               ${isSoldOut ? `<div class="sold-out-badge">Kosong / Habis</div>` : ''}
               ${hasDiscount ? `<div class="discount-badge">DISKON ${discountPct}%</div>` : ''}
-              ${qty > 0 ? `<div class="menu-qty-pill">${qty}x</div>` : ''}
+              ${totalQty > 0 ? `<div class="menu-qty-pill">${totalQty}x</div>` : ''}
               <img class="menu-card-img" src="${escapeHtml(imgSrc)}" data-fallback="${escapeHtml(fallbackImg)}" alt="${escapeHtml(menu.name)}" loading="eager" decoding="async">
             </div>
             <div class="menu-body">
@@ -3031,10 +3136,7 @@
               b.classList.toggle('active-ice', b.dataset.temp === 'Dingin' && temp === 'Dingin');
             });
           }
-          const cartItem = getCartItem(id);
-          if (cartItem) {
-            cartItem.note = temp === 'Panas' ? 'Panas (Hot)' : 'Dingin (Ice)';
-          }
+          syncSingleMenuCardInDom(id);
         };
       });
 
@@ -3098,9 +3200,9 @@
               <div style="font-size:0.8rem;color:var(--brand-primary);font-weight:700;">${formatRupiah(item.price)} × ${item.qty} = ${formatRupiah(item.price * item.qty)}</div>
             </div>
             <div class="qty-controls" style="width:108px;">
-              <button type="button" class="qty-btn minus" data-id="${item.id}" data-delta="-1">−</button>
+              <button type="button" class="qty-btn minus" data-id="${item.id}" data-temp="${escapeHtml(item.temp || '')}" data-delta="-1">−</button>
               <span class="qty-val">${item.qty}</span>
-              <button type="button" class="qty-btn plus" data-id="${item.id}" data-delta="1">+</button>
+              <button type="button" class="qty-btn plus" data-id="${item.id}" data-temp="${escapeHtml(item.temp || '')}" data-delta="1">+</button>
             </div>
           </div>
           <input type="text" class="note-input" data-note-idx="${idx}" value="${escapeHtml(item.note || '')}" placeholder="Catatan khusus (contoh: Less Sugar, Pedas, Tanpa Es)...">
@@ -3312,7 +3414,7 @@
       });
 
       viewport.querySelectorAll('.qty-btn').forEach(btn => {
-        btn.onclick = () => updateCartQty(btn.dataset.id, Number(btn.dataset.delta));
+        btn.onclick = () => updateCartQty(btn.dataset.id, Number(btn.dataset.delta), btn.dataset.temp || '');
       });
 
       viewport.querySelectorAll('.note-input').forEach(inp => {
@@ -3644,9 +3746,10 @@
       if (state.orderType === 'Makan di Tempat') {
         const tNum = normalizeTableCode(state.tableNumber);
         const existingOcc = getActiveOccupiedTable(tNum);
-        const cName = String(state.customerName || '').trim() || (existingOcc ? 'Kawan Gabung' : `Meja ${tNum}`);
+        const rawCName = String(state.customerName || '').trim();
+        const cName = rawCName || (existingOcc ? 'Kawan Gabung' : '');
         orderDetailLabel = `Meja ${tNum}${cName ? ` (${cName})` : ''}`;
-        saveOrderToTableTab(tNum, cName, state.cart, true, state.paymentMethod, Boolean(existingOcc));
+        saveOrderToTableTab(tNum, cName || `Pelanggan Meja ${tNum}`, state.cart, true, state.paymentMethod, Boolean(existingOcc));
       } else {
         const qCode = String(state.queueNumber || getNextQueuePreview()).trim();
         const cName = String(state.customerName || '').trim();
@@ -5303,7 +5406,7 @@
     function renderHistoryView() {
       const viewport = document.getElementById('main-viewport');
       const allTx = getStorage(DB_KEYS.TRANSACTIONS, []);
-
+      const activityLogs = pruneAndGetActivityLogs();
       const now = new Date();
       const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
@@ -5413,171 +5516,209 @@
             <div style="font-weight:800;font-size:0.9rem;margin-bottom:8px;">Daftar Transaksi (${allTx.length})</div>
             ${txListHtml}
           </div>
+
+          <div class="card-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <div style="font-weight:800;font-size:0.9rem;">Riwayat Pemberitahuan (${activityLogs.length})</div>
+              <span style="font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-color);color:var(--text-secondary);">Auto-hapus 30 hari</span>
+            </div>
+            <div style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:10px;">
+              Catatan otomatis seluruh aktivitas hapus transaksi & hapus riwayat. Tidak dapat diedit atau dihapus manual.
+            </div>
+            ${activityLogs.length === 0
+              ? `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:0.8rem;">Belum ada riwayat pemberitahuan dalam 30 hari terakhir.</div>`
+              : activityLogs.map(log => `
+                <div class="admin-list-item" style="background:var(--bg-elevated);">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-weight:800;font-size:0.82rem;color:var(--text-primary);">${escapeHtml(log.title || 'Aktivitas')}</div>
+                    <div style="font-size:0.74rem;color:var(--text-secondary);margin-top:2px;">${escapeHtml(log.detail || '')}</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);margin-top:3px;">${escapeHtml(log.timeLabel || '')}</div>
+                  </div>
+                </div>
+              `).join('')}
+          </div>
         </div>
       `;
 
       document.getElementById('btn-export-csv').onclick = exportTransactionsCsv;
-      document.getElementById('btn-clear-history').onclick = () => {
-        showConfirmModal('Hapus Semua Riwayat?', 'Semua catatan transaksi dan omzet akan dihapus permanen.', () => {
-          setStorage(DB_KEYS.TRANSACTIONS, []);
-          writeBackupToLinkedFolder(true);
-          showToast('Riwayat transaksi berhasil dihapus');
-          renderHistoryView();
-        }, 'Ya, Hapus', true);
-      };
-
       viewport.querySelectorAll('[data-reprint]').forEach(btn => {
         btn.onclick = () => {
-          const tx = allTx.find(t => t.id === btn.dataset.reprint);
-          if (!tx) return;
+          const targetTx = allTx.find(t => t.id === btn.dataset.reprint);
+          if (!targetTx) return;
           openModal(`
             <div>
-              <h3 style="font-size:1rem;font-weight:800;margin-bottom:8px;text-align:center;">Struk ${escapeHtml(tx.receiptNo)}</h3>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <h3 style="font-size:1rem;font-weight:800;">Struk ${escapeHtml(targetTx.receiptNo)}</h3>
+                <button type="button" class="btn-secondary" id="btn-close-reprint-modal" style="padding:6px 10px;font-size:0.78rem;">Tutup</button>
+              </div>
               <div class="receipt-preview-wrapper" style="padding:8px 0;">
-                ${buildThermalReceiptHTML(tx)}
+                ${buildThermalReceiptHTML(targetTx)}
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-                <button type="button" class="btn-primary" id="modal-reprint-now">${ICONS.printer} Cetak 58mm</button>
-                <button type="button" class="btn-secondary" id="modal-dl-now">${ICONS.download} Download</button>
+                <button type="button" class="btn-primary" id="btn-do-reprint">${ICONS.printer} Cetak</button>
+                <button type="button" class="btn-secondary" id="btn-do-redownload">${ICONS.download} Download</button>
               </div>
-              <button type="button" class="btn-secondary" id="modal-close-reprint" style="width:100%;margin-top:8px;">Tutup</button>
             </div>
           `);
-          document.getElementById('modal-reprint-now').onclick = () => executeThermalPrint(tx);
-          document.getElementById('modal-dl-now').onclick = () => downloadReceiptAsImage(tx);
-          document.getElementById('modal-close-reprint').onclick = closeModal;
+          document.getElementById('btn-close-reprint-modal').onclick = closeModal;
+          document.getElementById('btn-do-reprint').onclick = () => executeThermalPrint(targetTx);
+          document.getElementById('btn-do-redownload').onclick = () => downloadReceiptAsImage(targetTx);
         };
       });
-
+      document.getElementById('btn-clear-history').onclick = () => {
+        promptAdminPin6Action(
+          'Hapus Semua Riwayat?',
+          'Masukkan PIN Admin 6 digit untuk menghapus seluruh catatan transaksi dan omzet secara permanen.',
+          () => {
+            const totalCleared = getStorage(DB_KEYS.TRANSACTIONS, []).length;
+            setStorage(DB_KEYS.TRANSACTIONS, []);
+            recordActivityLog(
+              'Hapus Semua Riwayat Transaksi',
+              `Seluruh ${totalCleared} transaksi telah dihapus oleh Admin (terverifikasi PIN Admin).`
+            );
+            writeBackupToLinkedFolder(true);
+            showToast('Riwayat transaksi berhasil dihapus');
+            renderHistoryView();
+          }
+        );
+      };
       viewport.querySelectorAll('[data-del-tx]').forEach(btn => {
         btn.onclick = () => {
           const id = btn.dataset.delTx;
-          showConfirmModal('Hapus Transaksi?', 'Transaksi ini akan dihapus dari laporan omzet.', () => {
-            const next = getStorage(DB_KEYS.TRANSACTIONS, []).filter(t => t.id !== id);
-            setStorage(DB_KEYS.TRANSACTIONS, next);
-            writeBackupToLinkedFolder(true);
-            showToast('Transaksi dihapus');
-            renderHistoryView();
-          }, 'Hapus', true);
+          const targetTx = allTx.find(t => t.id === id);
+          if (!targetTx) return;
+          promptAdminPin6Action(
+            'Hapus Detail Transaksi?',
+            `Masukkan PIN Admin 6 digit untuk menghapus transaksi ${targetTx.receiptNo} (${formatRupiah(targetTx.total)}).`,
+            () => {
+              const next = getStorage(DB_KEYS.TRANSACTIONS, []).filter(t => t.id !== id);
+              setStorage(DB_KEYS.TRANSACTIONS, next);
+              recordActivityLog(
+                'Hapus Detail Transaksi',
+                `Transaksi ${targetTx.receiptNo} senilai ${formatRupiah(targetTx.total)} (${targetTx.orderDetail || targetTx.orderType || '-'}) dihapus oleh Admin.`
+              );
+              writeBackupToLinkedFolder(true);
+              showToast('Transaksi dihapus');
+              renderHistoryView();
+            }
+          );
         };
       });
     }
 
-    function exportTransactionsCsv() {
-      const txs = getStorage(DB_KEYS.TRANSACTIONS, []);
-      if (txs.length === 0) {
-        showToast('Belum ada transaksi untuk diekspor', 'error');
-        return;
-      }
-      const header = ['No Struk', 'Hari', 'Tanggal', 'Jam', 'Tipe Pesanan', 'Detail', 'Metode', 'Total', 'Bayar', 'Kembali'];
-      const rows = txs.map(t => {
-        const dt = t.dayName ? t : { ...t, ...formatDateTimePro(t.timestamp) };
-        return [
-          t.receiptNo, dt.dayName || '', dt.dateStr || '', dt.timeStr || '',
-          t.orderType, t.orderDetail || '', t.paymentMethod, t.total, t.paidAmount, t.changeAmount
-        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
+    function pruneAndGetActivityLogs() {
+      const logs = getStorage(DB_KEYS.ACTIVITY_LOGS, []);
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const kept = (Array.isArray(logs) ? logs : []).filter(item => {
+        const ts = new Date(item.timestamp || 0).getTime();
+        return !Number.isNaN(ts) && (now - ts) <= thirtyDaysMs;
       });
-      const csv = [header.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Laporan-Omzet-KADEALJU-${Date.now()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Laporan CSV berhasil diunduh');
+      if (kept.length !== (Array.isArray(logs) ? logs.length : 0)) {
+        setStorage(DB_KEYS.ACTIVITY_LOGS, kept);
+      }
+      return kept;
+    }
+
+    function recordActivityLog(title, detail) {
+      const logs = pruneAndGetActivityLogs();
+      const now = new Date();
+      const dt = formatDateTimePro(now);
+      logs.unshift({
+        id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title: String(title || 'Aktivitas'),
+        detail: String(detail || ''),
+        timestamp: now.toISOString(),
+        timeLabel: dt.fullStr
+      });
+      setStorage(DB_KEYS.ACTIVITY_LOGS, logs);
     }
 
     function renderSettingsView() {
       const viewport = document.getElementById('main-viewport');
-      const backupMeta = getStorage(DB_KEYS.DEVICE_BACKUP_META, { folderName: '', autoSave: false, lastSaved: '' });
       const hasAdminPin = Boolean(getStorage(DB_KEYS.ADMIN_PIN_HASH, ''));
-      const licenseData = getStorage(DB_KEYS.LICENSE_DATA, null);
+      const meta = getStorage(DB_KEYS.DEVICE_BACKUP_META, { folderName: '', autoSave: false, lastSaved: '' });
+      const currentTheme = getStorage(DB_KEYS.THEME_MODE, 'light');
+      const lic = getStorage(DB_KEYS.LICENSE_DATA, null);
+      const licLabel = lic && lic.type === 'permanent'
+        ? 'Permanen'
+        : (lic && lic.type === 'demo' ? 'Demo 30 Menit' : 'Langganan');
 
       viewport.innerHTML = `
         <div class="flow-container">
           <div class="section-header">
             <div>
               <h2 class="section-title">Pengaturan & Keamanan</h2>
-              <p class="section-subtitle">PIN Kasir (4 Digit), PIN Admin (6 Digit), Lisensi, & Backup Lokal HP</p>
+              <p class="section-subtitle">Kelola PIN keamanan, tema tampilan, backup perangkat, & lisensi</p>
             </div>
           </div>
 
           <div class="card-panel">
-            <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;">Status Lisensi Perangkat</div>
-            <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:10px;">
-              ${licenseData && licenseData.active
-                ? `Aktif • Bisnis: <strong>${escapeHtml(licenseData.businessName || '-')}</strong> • Tipe: <strong>${escapeHtml(licenseData.type || 'permanent')}</strong>${licenseData.expiresAt ? ` • Berakhir: ${new Date(licenseData.expiresAt).toLocaleString('id-ID')}` : ' • Selamanya'}`
-                : 'Belum teraktivasi'}
-            </div>
-            <button type="button" class="btn-secondary" id="btn-open-reactivate" style="font-size:0.8rem;">Ganti / Perbarui Kode Aktivasi</button>
-          </div>
-
-          <div class="card-panel">
-            <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;">Keamanan PIN Kasir & PIN Admin</div>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">
-              PIN Kasir (4 digit) untuk login harian. PIN Admin (6 digit) wajib diverifikasi untuk mengubah PIN, reset data, atau membuka kunci jam operasional.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <button type="button" class="btn-secondary" id="btn-change-pin">${ICONS.lock} Ubah PIN Kasir (4 Digit)</button>
-              <button type="button" class="btn-secondary" id="btn-setup-admin-pin">${ICONS.shield} ${hasAdminPin ? 'Ubah PIN Admin (6 Digit)' : 'Atur PIN Admin (6 Digit)'}</button>
+            <div style="font-weight:800;font-size:0.94rem;margin-bottom:10px;">Keamanan PIN</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button type="button" class="btn-secondary" id="btn-change-cashier-pin">${ICONS.lock} Ganti PIN Kasir (4 Digit)</button>
+              <button type="button" class="btn-primary" id="btn-setup-admin-pin">${ICONS.shield} ${hasAdminPin ? 'Ubah PIN Admin (6 Digit)' : 'Buat PIN Admin (6 Digit)'}</button>
             </div>
           </div>
 
           <div class="card-panel">
-            <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;">Backup Otomatis ke Penyimpanan HP</div>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:10px;">
-              Folder terhubung: <strong>${escapeHtml(backupMeta.folderName || 'Belum dipilih (Download otomatis ke HP)')}</strong><br>
-              Backup terakhir: <strong>${escapeHtml(backupMeta.lastSaved || 'Belum pernah')}</strong>
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <button type="button" class="btn-primary" id="btn-link-phone-folder">${ICONS.folder} Pilih Folder Backup HP</button>
-              <button type="button" class="btn-secondary" id="btn-export-backup">${ICONS.download} Backup JSON Sekarang</button>
-              <button type="button" class="btn-secondary" id="btn-import-backup-trigger">${ICONS.upload} Restore JSON</button>
-              <input type="file" id="input-import-backup" accept="application/json" class="hidden">
+            <div style="font-weight:800;font-size:0.94rem;margin-bottom:10px;">Tampilan Aplikasi</div>
+            <div class="theme-seg-group" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+              <button type="button" class="theme-seg-btn ${currentTheme === 'light' ? 'active' : ''}" data-settings-theme="light" style="justify-content:center;padding:9px;">Mode Terang</button>
+              <button type="button" class="theme-seg-btn ${currentTheme === 'dark' ? 'active' : ''}" data-settings-theme="dark" style="justify-content:center;padding:9px;">Mode Gelap</button>
             </div>
           </div>
 
           <div class="card-panel">
-            <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;color:var(--danger);">Zona Reset Data</div>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">
-              Hapus seluruh transaksi, meja, dan kembalikan menu ke bawaan pabrik (memerlukan PIN Admin 6 digit).
-            </p>
-            <button type="button" class="btn-danger" id="btn-factory-reset">${ICONS.trash} Reset Pabrik (Wajib PIN Admin)</button>
+            <div style="font-weight:800;font-size:0.94rem;margin-bottom:6px;">Backup & Pulihkan Data Perangkat</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">
+              Folder Auto-Backup: <strong>${escapeHtml(meta.folderName || 'Belum terhubung')}</strong><br>
+              Terakhir disimpan: <strong>${escapeHtml(meta.lastSaved || '-')}</strong>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+              <button type="button" class="btn-secondary" id="btn-link-phone-folder">${ICONS.folder} Hubungkan Folder Auto-Backup HP</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" class="btn-primary" id="btn-export-backup">${ICONS.download} Ekspor Backup JSON</button>
+                <button type="button" class="btn-secondary" id="btn-import-backup-trigger">${ICONS.upload} Impor Backup JSON</button>
+              </div>
+              <input type="file" id="input-import-backup" accept="application/json,.json" class="hidden">
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div style="font-weight:800;font-size:0.94rem;margin-bottom:6px;">Status Lisensi</div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);">
+              Tipe: <strong style="color:var(--brand-primary);">${escapeHtml(licLabel)}</strong><br>
+              Bisnis: <strong>${escapeHtml(lic && lic.businessName ? lic.businessName : '-')}</strong>
+            </div>
+          </div>
+
+          <div class="card-panel" style="border-color:#fecdd3;">
+            <div style="font-weight:800;font-size:0.94rem;color:var(--danger);margin-bottom:6px;">Zona Berbahaya</div>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;">Menghapus seluruh transaksi, status meja, dan mengembalikan menu/pengaturan ke default.</p>
+            <button type="button" class="btn-danger" id="btn-factory-reset" style="width:100%;">${ICONS.trash} Reset Pabrik (PIN Admin)</button>
           </div>
         </div>
       `;
 
-      document.getElementById('btn-open-reactivate').onclick = () => {
-        showActivationGate('Masukkan kode aktivasi baru untuk memperbarui lisensi.');
+      document.getElementById('btn-change-cashier-pin').onclick = () => {
+        state.pinInput = '';
+        state.setupTempPin = '';
+        state.pinMode = 'setup1';
+        updatePinScreenPrompts();
+        updatePinDots(false);
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('pin-screen').classList.remove('hidden');
       };
 
-      document.getElementById('btn-change-pin').onclick = () => {
-        promptAdminPin6Action(
-          'Verifikasi PIN Admin',
-          'Masukkan PIN Admin 6 digit untuk mengubah PIN Kasir (4 digit).',
-          () => {
-            state.pinMode = 'setup1';
-            state.setupTempPin = '';
-            state.pinInput = '';
-            updatePinScreenPrompts();
-            document.getElementById('pin-screen').classList.remove('hidden');
-            document.getElementById('app-shell').classList.add('hidden');
-          }
-        );
-      };
+      document.getElementById('btn-setup-admin-pin').onclick = () => openAdminPinSetupModal(hasAdminPin);
 
-      document.getElementById('btn-setup-admin-pin').onclick = () => {
-        if (!hasAdminPin) {
-          openAdminPinSetupModal(false);
-        } else {
-          promptAdminPin6Action(
-            'Verifikasi PIN Admin Lama',
-            'Masukkan PIN Admin 6 digit saat ini untuk menggantinya.',
-            () => openAdminPinSetupModal(true)
-          );
-        }
-      };
+      viewport.querySelectorAll('[data-settings-theme]').forEach(btn => {
+        btn.onclick = () => {
+          applyThemeMode(btn.dataset.settingsTheme);
+          renderSettingsView();
+        };
+      });
 
       document.getElementById('btn-link-phone-folder').onclick = connectPhoneBackupFolder;
       document.getElementById('btn-export-backup').onclick = () => {
@@ -5820,68 +5961,80 @@
         : (type === 'warning' ? ICONS.warningTriangle : (type === 'info' ? ICONS.infoCircle : ICONS.checkCircle));
       el.innerHTML = `<div class="toast-icon-badge">${iconSvg}</div><div style="flex:1;line-height:1.35;">${escapeHtml(message)}</div>`;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-10px)';
-        el.style.transition = 'all 0.2s ease';
-        setTimeout(() => el.remove(), 220);
-      }, 2800);
-    }
 
-    function formatRupiah(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
+      let removed = false;
+      let startX = 0;
+      let currentX = 0;
+      let isDragging = false;
 
-    function formatDateTimePro(dateInput) {
-      const d = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
-      const validDate = Number.isNaN(d.getTime()) ? new Date() : d;
-      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      const dayName = days[validDate.getDay()];
-      const dd = String(validDate.getDate()).padStart(2, '0');
-      const mm = months[validDate.getMonth()];
-      const yyyy = validDate.getFullYear();
-      const hh = String(validDate.getHours()).padStart(2, '0');
-      const min = String(validDate.getMinutes()).padStart(2, '0');
-      const ss = String(validDate.getSeconds()).padStart(2, '0');
-      const dateStr = `${dd} ${mm} ${yyyy}`;
-      const timeStr = `${hh}:${min}:${ss}`;
-      return {
-        dayName,
-        dateStr,
-        timeStr,
-        fullStr: `${dayName}, ${dateStr} • ${timeStr}`
-      };
-    }
-
-    function startRealtimeClock() {
-      const updateClock = () => {
-        const el = document.getElementById('live-clock-text');
-        if (el) {
-          const now = new Date();
-          const hh = String(now.getHours()).padStart(2, '0');
-          const mm = String(now.getMinutes()).padStart(2, '0');
-          const ss = String(now.getSeconds()).padStart(2, '0');
-          el.textContent = `${hh}:${mm}:${ss}`;
+      const dismiss = (direction = 0) => {
+        if (removed) return;
+        removed = true;
+        clearTimeout(autoTimer);
+        el.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
+        if (direction !== 0) {
+          el.style.transform = `translateX(${direction > 0 ? 120 : -120}%)`;
+        } else {
+          el.style.transform = 'translateY(-10px)';
         }
-        enforceScheduleLockIfNeeded();
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
       };
-      updateClock();
-      setInterval(updateClock, 1000);
-    }
 
-    function initKeepScreenAwake() {
-      let wakeLock = null;
-      const requestLock = async () => {
-        try {
-          if ('wakeLock' in navigator && document.visibilityState === 'visible') {
-            wakeLock = await navigator.wakeLock.request('screen');
-          }
-        } catch (e) {}
-      };
-      requestLock();
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') requestLock();
+      const autoTimer = setTimeout(() => dismiss(0), 2800);
+
+      el.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        startX = e.touches[0].clientX;
+        currentX = 0;
+        isDragging = true;
+        el.style.transition = 'none';
+      }, { passive: true });
+
+      el.addEventListener('touchmove', (e) => {
+        if (!isDragging || !e.touches || !e.touches[0]) return;
+        currentX = e.touches[0].clientX - startX;
+        el.style.transform = `translateX(${currentX}px)`;
+        el.style.opacity = String(Math.max(0.25, 1 - Math.abs(currentX) / 220));
+      }, { passive: true });
+
+      el.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (Math.abs(currentX) > 70) {
+          dismiss(currentX > 0 ? 1 : -1);
+        } else {
+          el.style.transition = 'transform 0.18s ease, opacity 0.18s ease';
+          el.style.transform = 'translateX(0)';
+          el.style.opacity = '1';
+        }
+      });
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        startX = e.clientX;
+        currentX = 0;
+        isDragging = true;
+        el.style.transition = 'none';
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!isDragging || e.pointerType === 'touch') return;
+        currentX = e.clientX - startX;
+        el.style.transform = `translateX(${currentX}px)`;
+        el.style.opacity = String(Math.max(0.25, 1 - Math.abs(currentX) / 220));
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        if (!isDragging || e.pointerType === 'touch') return;
+        isDragging = false;
+        if (Math.abs(currentX) > 70) {
+          dismiss(currentX > 0 ? 1 : -1);
+        } else {
+          el.style.transition = 'transform 0.18s ease, opacity 0.18s ease';
+          el.style.transform = 'translateX(0)';
+          el.style.opacity = '1';
+        }
       });
     }
 
